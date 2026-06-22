@@ -1,757 +1,244 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-  body { font-family: 'Inter', 'Segoe UI', Roboto, Arial, sans-serif; margin: 16px; background: #f6f1f1; color: #2a1c1c; }
-  h2 { color:#5c1a1a; font-weight:600; font-size:20px; letter-spacing:-.01em; }
-  .toolbar { margin-bottom: 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  button { background: #7a1f2b; color: #ffffff; border: 1px solid #7a1f2b; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight:600; }
-  button:hover { background:#611823; }
-  button.secondary { background: #ffffff; color:#4a3636; border-color:#e0d2d2; }
-  button.secondary:hover { background:#fbf6f6; }
-  table { border-collapse: collapse; width: 100%; background: #ffffff; box-shadow: 0 1px 2px rgba(0,0,0,0.07); }
-  th, td { border: 1px solid #ecdcdc; padding: 6px 8px; font-size: 13px; white-space: nowrap; }
-  th { background: #5c1a1a; color: #f3e1e1; position: sticky; top: 0; font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.02em; }
-  td[contenteditable] { outline: none; }
-  td[contenteditable="true"]:focus { background: #fbeef0; box-shadow: inset 0 0 0 1px #b85c6a; }
-  td[contenteditable="false"] { color: #a08a8a; background: #f7f0f0 !important; }
-  .num-cell { text-align: right; background: #f7f0f0; font-variant-numeric: tabular-nums; }
-  .editable-num { text-align: right; font-variant-numeric: tabular-nums; }
-  tr:hover td { background: #fbf6f6; }
-  tr:hover td.num-cell { background: #f3e6e6; }
-  .totals-row td { font-weight: 600; background: #ecd5d8 !important; color:#4a1414; }
-  .container { max-height: 78vh; overflow: auto; border:1px solid #ecdcdc; border-radius:6px; }
-  .del-btn { background: #ffffff; color: #8a2424; border: 1px solid #e2c2c2; border-radius: 4px; width: 22px; height: 22px; cursor: pointer; font-size: 12px; line-height: 1; }
-  .del-btn:hover { background:#fbf0f0; }
-  .info { font-size: 12px; color: #7a6464; margin-bottom: 8px; }
-  .mode-toggle { display: flex; border-radius: 4px; overflow: hidden; border: 1px solid #e0d2d2; }
-  .mode-toggle button { padding: 4px 6px; font-size: 11px; border-radius: 0; cursor: pointer; }
-  select.pay-mode { border:1px solid #e0d2d2; border-radius:4px; padding:3px; font-size:12px; background:#fff; color:#4a3636; }
-  .save-status { font-size: 12px; color: #2e7d32; font-weight:500; }
-  .save-status.saving { color: #b8862a; }
-  .whatsapp-cell { color: #2e7d32; font-weight:500; }
-  .dashboard { display:flex; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
-  .stat-card { flex:1; min-width:150px; background:#ffffff; border-radius:8px; padding:14px 16px; box-shadow:0 1px 2px rgba(0,0,0,0.07); border:1px solid #ecdcdc; border-left:3px solid #7a1f2b; }
-  .stat-card .stat-label { font-size:11px; color:#7a6464; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-  .stat-card .stat-value { font-size:22px; font-weight:700; color:#4a1414; margin-top:4px; }
-  .stat-card.checkin { border-left-color:#2e7d32; } .stat-card.checkout { border-left-color:#b8862a; }
-  .stat-card.balance { border-left-color:#8a2424; } .stat-card.occupied { border-left-color:#5b4a8b; }
-  .tabs { display:flex; gap:4px; margin-bottom:14px; flex-wrap:wrap; border-bottom:2px solid #ecdcdc; }
-  .tab-btn { background:transparent; color:#7a6464; font-weight:600; padding:10px 18px; border-radius:6px 6px 0 0; border:none; font-size:13px; }
-  .tab-btn.active { background:#ffffff; color:#7a1f2b; box-shadow: inset 0 -2px 0 #7a1f2b; }
-  .tab-panel { display:none; } .tab-panel.active { display:block; }
-  .modal-overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(74,20,20,0.5); z-index:999; overflow:auto; }
-  .modal-box { max-width:600px; margin:40px auto; background:#ffffff; border-radius:8px; overflow:hidden; box-shadow:0 10px 30px rgba(0,0,0,0.18); }
-  .modal-header { padding:14px 20px; background:#5c1a1a; color:#f3e1e1; display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:14px; }
-  .modal-body { padding:20px; }
-  textarea#pasteArea { width:100%; height:140px; font-family:monospace; font-size:13px; padding:8px; box-sizing:border-box; border:1px solid #e0d2d2; border-radius:4px; }
-  .field-row { display:flex; gap:8px; margin-bottom:8px; align-items:center; }
-  .field-row label { width:140px; font-size:13px; font-weight:600; color:#4a3636; }
-  .field-row input { flex:1; padding:6px; border:1px solid #e0d2d2; border-radius:4px; font-size:13px; }
-
-  @media (max-width: 768px) {
-    body { margin: 8px; }
-    h2 { font-size: 18px; }
-    .toolbar { gap: 6px; }
-    .toolbar button, .toolbar select { font-size: 12px; padding: 6px 10px; }
-    .dashboard { gap: 8px; }
-    .stat-card { min-width: 47%; padding: 10px 12px; }
-    .stat-card .stat-value { font-size: 19px; }
-    .container { max-height: none; overflow: visible; border: none; }
-    table, thead, tbody, tfoot { display: block; width: 100%; }
-    thead tr { display: none; }
-    tbody tr {
-      display: block;
-      background: #ffffff;
-      border: 1px solid #ecdcdc;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      padding: 8px 10px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.07);
-    }
-    tbody td {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      border: none;
-      border-bottom: 1px solid #f6ebeb;
-      padding: 8px 2px;
-      white-space: normal;
-      font-size: 13px;
-    }
-    tbody td:last-child { border-bottom: none; justify-content: flex-end; }
-    tbody td::before {
-      content: attr(data-label);
-      font-weight: 600;
-      color: #8a7474;
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: .03em;
-      flex: 0 0 42%;
-    }
-    tbody td:first-child::before { content: 'Row'; }
-    tbody td[data-label=""]::before { display: none; }
-    tbody td input[type="date"], tbody td input[type="time"] { flex: 1; min-width: 0; }
-    tbody td[contenteditable], tbody td select { flex: 1; text-align: right; }
-    tfoot tr { display: block; background: #ecd5d8; border-radius: 8px; padding: 6px 10px; margin-top: 8px; }
-    tfoot td { display: flex; justify-content: space-between; border: none; padding: 4px 2px; }
-    tfoot td:first-child { display: none; }
-    tfoot td::before { content: attr(data-label); font-weight: 600; color: #4a1414; font-size: 11px; }
-    .tabs { gap: 4px; }
-    .tab-btn { padding: 8px 12px; font-size: 13px; flex: 1; text-align: center; }
-    .modal-box { margin: 10px; max-width: calc(100% - 20px); }
-    .field-row { flex-direction: column; align-items: flex-start; }
-    .field-row label { width: auto; margin-bottom: 2px; }
-    .field-row input { width: 100%; }
-  }
-</style>
-</head>
-<body>
-
-<h2>Kalash Resort and Marriage Garden — Booking System</h2>
-
-<div class="tabs">
-  <button class="tab-btn active" id="tabbtn-hotel" onclick="showTab('hotel')">Hotel Register</button>
-  <button class="tab-btn" id="tabbtn-pool" onclick="showTab('pool')">Swimming Pool</button>
-  <button class="tab-btn" id="tabbtn-party" onclick="showTab('party')">Party Booking</button>
-  <span style="margin-left:auto; display:flex; gap:8px; align-items:center;">
-    <button onclick="backupData()" class="secondary">Backup All</button>
-    <button onclick="document.getElementById('restoreInput').click()" class="secondary">Restore</button>
-    <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreData(event)">
-    <span id="saveStatus" class="save-status">Saved</span>
-  </span>
-</div>
-
-<!-- HOTEL -->
-<div class="tab-panel active" id="tab-hotel">
-  <div class="info">Bill numbers auto-sequence (KR-001) and are never reused, even after deleting a row. Advance and Balance can each use a different payment mode. Same-day stay counts as 1 day.</div>
-  <div class="dashboard">
-    <div class="stat-card checkin"><div class="stat-label">Today's Check-ins</div><div class="stat-value" id="statCheckin">0</div></div>
-    <div class="stat-card checkout"><div class="stat-label">Today's Check-outs</div><div class="stat-value" id="statCheckout">0</div></div>
-    <div class="stat-card balance"><div class="stat-label">Total Pending Balance</div><div class="stat-value" id="statBalance">₹0</div></div>
-    <div class="stat-card occupied"><div class="stat-label">Occupied Rooms</div><div class="stat-value" id="statOccupied">0</div></div>
-  </div>
-  <div class="toolbar">
-    <button onclick="addRow()">+ Add Row</button>
-    <button onclick="openWhatsappModal()">Add from WhatsApp</button>
-    <button class="secondary" onclick="exportCSV()">Export CSV</button>
-    <span style="margin-left:20px; font-size:13px;">Generate Bill for Row #:</span>
-    <select id="billRowSelect" style="padding:6px; border-radius:4px;"></select>
-    <button onclick="generateBill()">Preview Bill</button>
-  </div>
-  <div class="container">
-  <table id="dataTable">
-    <thead><tr>
-      <th>#</th><th>Bill Number</th><th>Name (Primary Guest)</th><th>Other Guests</th><th>Phone Number</th>
-      <th>Aadhaar Number</th><th>Company Name</th><th>GST Number</th><th>Room Number</th>
-      <th>Check-in Date</th><th>Check-in Time</th><th>Check-out Date</th><th>Check-out Time</th>
-      <th>No. of Days</th><th>Per Day Rate (₹)</th><th>Entry Mode</th><th>Amount without GST (₹)</th>
-      <th>CGST 2.5% (₹)</th><th>SGST 2.5% (₹)</th><th>Total GST 5% (₹)</th><th>Room Total with GST (₹)</th>
-      <th>Food Charges (₹)</th><th>Grand Total (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
-    </tr></thead>
-    <tbody id="tableBody"></tbody>
-    <tfoot><tr class="totals-row">
-      <td colspan="16" style="text-align:right;">Totals</td>
-      <td data-label="Amount w/o GST" id="totalWithoutGst" class="num-cell">0.00</td><td data-label="CGST" id="totalCgst" class="num-cell">0.00</td>
-      <td data-label="SGST" id="totalSgst" class="num-cell">0.00</td><td data-label="Total GST" id="totalGst" class="num-cell">0.00</td>
-      <td data-label="Room Total" id="totalWithGst" class="num-cell">0.00</td><td data-label="Food" id="totalFood" class="num-cell">0.00</td>
-      <td data-label="Grand Total" id="totalGrand" class="num-cell">0.00</td>
-      <td data-label="Advance" id="totalAdvance" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Received" id="totalBalRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="totalBalance" class="num-cell">0.00</td><td></td>
-    </tr></tfoot>
-  </table>
-  </div>
-</div>
-
-<!-- POOL -->
-<div class="tab-panel" id="tab-pool">
-  <div class="info">Swimming Pool bookings (no GST). Booking numbers SP-001, never reused. Total = Persons × Per Person Rate (or type it). Advance and Balance can use different modes.</div>
-  <div class="toolbar">
-    <button onclick="pool.addRow()">+ Add Booking</button>
-    <button class="secondary" onclick="pool.exportCSV()">Export CSV</button>
-    <span style="margin-left:20px; font-size:13px;">Generate Bill for Row #:</span>
-    <select id="poolBillSelect" style="padding:6px; border-radius:4px;"></select>
-    <button onclick="generatePoolBill()">Preview Bill</button>
-  </div>
-  <div class="container">
-  <table>
-    <thead><tr>
-      <th>#</th><th>Booking No</th><th>Name</th><th>Phone</th><th>Date</th><th>Time Slot</th>
-      <th>No. of Persons</th><th>Per Person Rate (₹)</th><th>Total Amount (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
-    </tr></thead>
-    <tbody id="poolBody"></tbody>
-    <tfoot><tr class="totals-row">
-      <td colspan="8" style="text-align:right;">Totals</td>
-      <td data-label="Total Amount" id="poolTotTotal" class="num-cell">0.00</td>
-      <td data-label="Advance" id="poolTotAdv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Received" id="poolTotRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="poolTotBal" class="num-cell">0.00</td><td></td>
-    </tr></tfoot>
-  </table>
-  </div>
-</div>
-
-<!-- PARTY -->
-<div class="tab-panel" id="tab-party">
-  <div class="info">Party / Marriage Garden bookings (no GST). Booking numbers PT-001, never reused. Total = Guests × Per Plate (or type it). Advance and Balance can use different modes.</div>
-  <div class="toolbar">
-    <button onclick="party.addRow()">+ Add Booking</button>
-    <button class="secondary" onclick="party.exportCSV()">Export CSV</button>
-    <span style="margin-left:20px; font-size:13px;">Generate Bill for Row #:</span>
-    <select id="partyBillSelect" style="padding:6px; border-radius:4px;"></select>
-    <button onclick="generatePartyBill()">Preview Bill</button>
-  </div>
-  <div class="container">
-  <table>
-    <thead><tr>
-      <th>#</th><th>Booking No</th><th>Name</th><th>Phone</th><th>Event Type</th><th>Event Date</th>
-      <th>No. of Guests</th><th>Per Plate Cost (₹)</th><th>Total Amount (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
-    </tr></thead>
-    <tbody id="partyBody"></tbody>
-    <tfoot><tr class="totals-row">
-      <td colspan="8" style="text-align:right;">Totals</td>
-      <td data-label="Total Amount" id="partyTotTotal" class="num-cell">0.00</td>
-      <td data-label="Advance" id="partyTotAdv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Received" id="partyTotRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="partyTotBal" class="num-cell">0.00</td><td></td>
-    </tr></tfoot>
-  </table>
-  </div>
-</div>
-
-<!-- Modals -->
-<div id="whatsappOverlay" class="modal-overlay">
-  <div class="modal-box">
-    <div class="modal-header"><strong>Add Guest from WhatsApp</strong><button onclick="closeWhatsappModal()">Close</button></div>
-    <div class="modal-body">
-      <div style="font-size:12px; color:#7a6464; margin-bottom:10px;">Paste the guest's WhatsApp message below. Fields will be auto-filled.</div>
-      <textarea id="pasteArea" placeholder="Paste WhatsApp message here..."></textarea>
-      <button onclick="parseWhatsappText()" class="secondary" style="margin-top:8px;">Parse Text</button>
-      <hr style="margin:16px 0; border-color:#ecdcdc;">
-      <div class="field-row"><label>Name</label><input id="wa_name"></div>
-      <div class="field-row"><label>Other Guests</label><input id="wa_other"></div>
-      <div class="field-row"><label>Phone Number</label><input id="wa_phone"></div>
-      <div class="field-row"><label>Aadhaar Number</label><input id="wa_aadhaar"></div>
-      <div class="field-row"><label>Company Name</label><input id="wa_company"></div>
-      <div class="field-row"><label>GST Number</label><input id="wa_gst"></div>
-      <div class="field-row"><label>Room Number</label><input id="wa_room"></div>
-      <button onclick="addRowFromWhatsapp()" style="margin-top:10px;">Add This Guest</button>
-    </div>
-  </div>
-</div>
-<div id="billOverlay" class="modal-overlay">
-  <div class="modal-box" style="max-width:700px;">
-    <div class="modal-header"><strong>Bill Preview</strong>
-      <div><button onclick="downloadBill()" style="margin-right:8px;">Download &amp; Print</button><button onclick="closeBill()">Close</button></div>
-    </div>
-    <div id="billContent" style="padding:30px;"></div>
-  </div>
-</div>
-
-<script>
-/* ============================================================
-   DATABASE CONNECTION — paste your Google Apps Script Web App URL below.
-   Leave it as '' to run in local-only mode (each device stores its own copy).
-   See the "Google Apps Script — Kalash Backend" file for setup steps.
-   ============================================================ */
-var DATABASE_URL = 'https://script.google.com/macros/s/AKfycbxOguK5g4TNqmqKONhAb7TjApblP7xH-82uzKbfGPOx2KsphTbtNvM9hqH6BUuA2ceg/exec'; // <-- connected to your Google Sheet
-
-/* Storage layer:
-   - If DATABASE_URL is set, reads/writes go to Google Sheets (shared across all devices),
-     and are also cached in localStorage so the app still works offline.
-   - If DATABASE_URL is empty, falls back to localStorage only (per-device storage),
-     and to Claude's window.storage if localStorage is unavailable (e.g. inside Claude). */
-var storage = {
-  get: function(key){
-    if (DATABASE_URL) {
-      return fetch(DATABASE_URL + '?action=get&key=' + encodeURIComponent(key))
-        .then(function(r){ return r.json(); })
-        .then(function(data){
-          if (data.value !== null && data.value !== undefined) {
-            try { localStorage.setItem(key, data.value); } catch(e){}
-            return { key: key, value: data.value };
-          }
-          try {
-            var cached = localStorage.getItem(key);
-            return cached===null ? null : { key: key, value: cached };
-          } catch(e){ return null; }
-        })
-        .catch(function(){
-          try {
-            var cached = localStorage.getItem(key);
-            return cached===null ? null : { key: key, value: cached };
-          } catch(e){ return null; }
-        });
-    }
-    try {
-      var v = localStorage.getItem(key);
-      return Promise.resolve(v===null ? null : {key:key, value:v});
-    } catch(e) {
-      if (window.storage) return window.storage.get(key,false);
-      return Promise.reject(e);
-    }
+{
+  "version": 3,
+  "counters": {
+    "hotel": 6,
+    "pool": 3,
+    "party": 5
   },
-  set: function(key,value){
-    try { localStorage.setItem(key, value); } catch(e){}
-    if (DATABASE_URL) {
-      return fetch(DATABASE_URL, {
-        method: 'POST',
-        body: JSON.stringify({ action: 'set', key: key, value: value })
-      }).then(function(){ return { key:key, value:value }; })
-        .catch(function(){ return { key:key, value:value }; }); // local save already succeeded
-    }
-    try {
-      return Promise.resolve({key:key,value:value});
-    } catch(e) {
-      if (window.storage) return window.storage.set(key,value,false);
-      return Promise.reject(e);
-    }
+  "hotel": {
+    "rows": [
+      {
+        "billNo": "KR-001",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-006",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-001",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-002",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-003",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-004",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "KR-005",
+        "name": "",
+        "otherGuests": "",
+        "phone": "",
+        "aadhaar": "",
+        "company": "",
+        "gstNumber": "",
+        "room": "",
+        "inDate": "",
+        "inTime": "",
+        "outDate": "",
+        "outTime": "",
+        "numDays": "",
+        "perDay": "",
+        "mode": "without",
+        "base": "",
+        "total": "0.00",
+        "food": "",
+        "advance": "",
+        "advMode": "",
+        "balRecv": "",
+        "balMode": ""
+      }
+    ]
+  },
+  "pool": {
+    "rows": [
+      {
+        "billNo": "SP-001",
+        "name": "dsddsdds",
+        "phone": "3422242323",
+        "date": "2026-06-24",
+        "slot": "4 to 5 pm",
+        "persons": "10",
+        "rate": "250",
+        "total": "2500.00",
+        "advance": "1000",
+        "advMode": "Cash",
+        "balrecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "SP-002",
+        "name": "casdsdsdf",
+        "phone": "4164164641641",
+        "date": "2026-06-24",
+        "slot": "5 to 6 pm",
+        "persons": "20",
+        "rate": "200",
+        "total": "4000.00",
+        "advance": "4000",
+        "advMode": "UPI / PhonePe",
+        "balrecv": "",
+        "balMode": ""
+      },
+      {
+        "billNo": "SP-003",
+        "name": "",
+        "phone": "",
+        "date": "",
+        "slot": "",
+        "persons": "",
+        "rate": "",
+        "total": "",
+        "advance": "",
+        "advMode": "",
+        "balrecv": "",
+        "balMode": ""
+      }
+    ]
+  },
+  "party": {
+    "rows": [
+      {
+        "billNo": "PT-003",
+        "name": "Saurabh sharma",
+        "phone": "7000811411",
+        "eventType": "ringceremoney",
+        "date": "2026-06-27",
+        "guests": "40",
+        "perPlate": "380",
+        "total": "15200.00",
+        "advance": "1100",
+        "advMode": "UPI / PhonePe",
+        "balrecv": "",
+        "balMode": ""
+      }
+    ]
   }
-};
-
-function cleanNum(s){ var n=parseFloat(String(s).replace(/[^0-9.\-]/g,'')); return isNaN(n)?0:n; }
-function pad3(n){ return String(n).padStart(3,'0'); }
-function paySelect(cls){ return '<select class="pay-mode '+cls+'"><option value="">-</option><option>Cash</option><option>UPI / PhonePe</option><option>Card</option><option>Bank Transfer</option></select>'; }
-function showTab(name){ ['hotel','pool','party'].forEach(function(p){ document.getElementById('tab-'+p).classList.toggle('active',p===name); document.getElementById('tabbtn-'+p).classList.toggle('active',p===name); }); }
-function downloadFile(content,name,type){ var b=new Blob([content],{type:type+';charset=utf-8;'}); var a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-function fmtDate(d){ if(!d)return '-'; var p=d.split('-'); return p[2]+'/'+p[1]+'/'+p[0]; }
-
-/* persistent bill counters - never reused */
-var COUNTER_KEY='kalash_counters_v1';
-var counters={hotel:0,pool:0,party:0};
-function saveCounters(){ storage.set(COUNTER_KEY,JSON.stringify(counters)).catch(function(){}); }
-function loadCounters(){ return storage.get(COUNTER_KEY).then(function(r){ if(r&&r.value){ var p=JSON.parse(r.value); counters.hotel=p.hotel||0; counters.pool=p.pool||0; counters.party=p.party||0; } }).catch(function(){}); }
-
-/* ===================== HOTEL ===================== */
-var rowCount=0, STORAGE_KEY='pushpwant_register_v4', saveTimeout=null;
-function nextBillNo(){ counters.hotel++; saveCounters(); return 'KR-'+pad3(counters.hotel); }
-
-function createRow(d){
-  if(!d) d={};
-  rowCount++;
-  var tr=document.createElement('tr');
-  tr.setAttribute('data-mode', d.mode||'without');
-  var billNo=d.billNo||nextBillNo();
-  var parts=[];
-  parts.push('<td data-label="Row">'+rowCount+'</td>');
-  parts.push('<td data-label="Bill Number" contenteditable="true">'+billNo+'</td>');
-  parts.push('<td data-label="Name" contenteditable="true">'+(d.name||'')+'</td>');
-  parts.push('<td data-label="Other Guests" contenteditable="true">'+(d.otherGuests||'')+'</td>');
-  parts.push('<td data-label="Phone Number" contenteditable="true" class="whatsapp-cell">'+(d.phone||'')+'</td>');
-  parts.push('<td data-label="Aadhaar Number" contenteditable="true">'+(d.aadhaar||'')+'</td>');
-  parts.push('<td data-label="Company Name" contenteditable="true">'+(d.company||'')+'</td>');
-  parts.push('<td data-label="GST Number" contenteditable="true">'+(d.gstNumber||'')+'</td>');
-  parts.push('<td data-label="Room Number" contenteditable="true">'+(d.room||'')+'</td>');
-  parts.push('<td data-label="Check-in Date"><input type="date" class="in-date" value="'+(d.inDate||'')+'"></td>');
-  parts.push('<td data-label="Check-in Time"><input type="time" class="in-time" value="'+(d.inTime||'')+'"></td>');
-  parts.push('<td data-label="Check-out Date"><input type="date" class="out-date" value="'+(d.outDate||'')+'"></td>');
-  parts.push('<td data-label="Check-out Time"><input type="time" class="out-time" value="'+(d.outTime||'')+'"></td>');
-  parts.push('<td data-label="No. of Days" class="num-cell days-cell">'+(d.numDays||'')+'</td>');
-  parts.push('<td data-label="Per Day Rate" class="editable-num per-day-cell" contenteditable="true">'+(d.perDay||'')+'</td>');
-  parts.push('<td data-label="Entry Mode"><div class="mode-toggle"><button type="button" class="btn-without">w/o GST</button><button type="button" class="btn-with">with GST</button></div></td>');
-  parts.push('<td data-label="Amount w/o GST" class="editable-num base-cell" contenteditable="true">'+(d.base||'')+'</td>');
-  parts.push('<td data-label="CGST 2.5%" class="num-cell cgst-cell">0.00</td>');
-  parts.push('<td data-label="SGST 2.5%" class="num-cell sgst-cell">0.00</td>');
-  parts.push('<td data-label="Total GST" class="num-cell gst-cell">0.00</td>');
-  parts.push('<td data-label="Room Total" class="editable-num total-cell" contenteditable="true">'+(d.total||'')+'</td>');
-  parts.push('<td data-label="Food Charges" class="editable-num food-cell" contenteditable="true">'+(d.food||'')+'</td>');
-  parts.push('<td data-label="Grand Total" class="num-cell grand-cell">0.00</td>');
-  parts.push('<td data-label="Advance Paid" class="editable-num advance-cell" contenteditable="true">'+(d.advance||'')+'</td>');
-  parts.push('<td data-label="Advance Mode">'+paySelect('adv-mode')+'</td>');
-  parts.push('<td data-label="Balance Received" class="editable-num balrecv-cell" contenteditable="true">'+(d.balRecv||'')+'</td>');
-  parts.push('<td data-label="Balance Mode">'+paySelect('bal-mode')+'</td>');
-  parts.push('<td data-label="Balance Due" class="num-cell balance-cell">0.00</td>');
-  parts.push('<td data-label=""><button class="del-btn">X</button></td>');
-  tr.innerHTML=parts.join('');
-  document.getElementById('tableBody').appendChild(tr);
-  tr.querySelector('.adv-mode').value=d.advMode||d.payMode||'';
-  tr.querySelector('.bal-mode').value=d.balMode||'';
-  wireRowEvents(tr);
-  applyMode(tr); recalcRow(tr); recalcRowMoney(tr);
 }
-
-function wireRowEvents(tr){
-  tr.querySelector('.btn-without').addEventListener('click',function(){setMode(tr,'without');});
-  tr.querySelector('.btn-with').addEventListener('click',function(){setMode(tr,'with');});
-  tr.querySelector('.del-btn').addEventListener('click',function(){deleteRow(tr);});
-  tr.querySelector('.in-date').addEventListener('change',function(){onDateChange(tr);});
-  tr.querySelector('.out-date').addEventListener('change',function(){onDateChange(tr);});
-  tr.querySelector('.in-time').addEventListener('change',scheduleSave);
-  tr.querySelector('.out-time').addEventListener('change',scheduleSave);
-  tr.querySelector('.per-day-cell').addEventListener('input',function(){onPerDayInput(tr);});
-  tr.querySelector('.base-cell').addEventListener('input',function(){onBaseInput(tr);});
-  tr.querySelector('.total-cell').addEventListener('input',function(){onTotalInput(tr);});
-  tr.querySelector('.food-cell').addEventListener('input',function(){onMoneyInput(tr);});
-  tr.querySelector('.advance-cell').addEventListener('input',function(){onMoneyInput(tr);});
-  tr.querySelector('.balrecv-cell').addEventListener('input',function(){onMoneyInput(tr);});
-  tr.querySelector('.adv-mode').addEventListener('change',scheduleSave);
-  tr.querySelector('.bal-mode').addEventListener('change',scheduleSave);
-  var eds=tr.querySelectorAll('[contenteditable="true"]');
-  for(var i=0;i<eds.length;i++){ eds[i].addEventListener('input',scheduleSave); }
-}
-
-function applyMode(row){
-  var mode=row.getAttribute('data-mode');
-  var woBt=row.querySelector('.btn-without'), wBt=row.querySelector('.btn-with');
-  var baseCell=row.querySelector('.base-cell'), totalCell=row.querySelector('.total-cell');
-  var hasPD=cleanNum(row.querySelector('.per-day-cell').textContent)>0;
-  var A='background-color:#7a1f2b; color:#fff;', I='background-color:#c9b3b3; color:#fff;';
-  if(mode==='with'){ wBt.style.cssText=A; woBt.style.cssText=I; totalCell.setAttribute('contenteditable',hasPD?'false':'true'); baseCell.setAttribute('contenteditable','false'); }
-  else { woBt.style.cssText=A; wBt.style.cssText=I; baseCell.setAttribute('contenteditable',hasPD?'false':'true'); totalCell.setAttribute('contenteditable','false'); }
-}
-function setMode(row,mode){ row.setAttribute('data-mode',mode); applyMode(row); recalcRow(row); recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-function onDateChange(row){ calcDays(row); recalcRow(row); recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-function onPerDayInput(row){ applyMode(row); recalcRow(row); recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-function onBaseInput(row){ recalcRow(row); recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-function onTotalInput(row){ recalcRow(row); recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-function onMoneyInput(row){ recalcRowMoney(row); recalcTotals(); scheduleSave(); }
-
-function calcDays(row){
-  var inD=row.querySelector('.in-date').value, outD=row.querySelector('.out-date').value;
-  var dCell=row.querySelector('.days-cell');
-  if(inD&&outD){ var diff=Math.round((new Date(outD)-new Date(inD))/86400000); dCell.textContent=diff>0?diff:1; } else dCell.textContent='';
-}
-function recalcRow(row){
-  var mode=row.getAttribute('data-mode')||'without';
-  var days=parseInt(row.querySelector('.days-cell').textContent)||0;
-  var perDay=cleanNum(row.querySelector('.per-day-cell').textContent);
-  var baseCell=row.querySelector('.base-cell'), totalCell=row.querySelector('.total-cell');
-  var base=0,total=0,gst=0, hasPD=perDay>0&&days>0;
-  if(mode==='with'){ if(hasPD){ total=perDay*days; totalCell.textContent=total.toFixed(2);} else total=cleanNum(totalCell.textContent); base=total/1.05; gst=total-base; baseCell.textContent=base.toFixed(2); }
-  else { if(hasPD){ base=perDay*days; baseCell.textContent=base.toFixed(2);} else base=cleanNum(baseCell.textContent); gst=base*0.05; total=base+gst; totalCell.textContent=total.toFixed(2); }
-  row.querySelector('.cgst-cell').textContent=(gst/2).toFixed(2);
-  row.querySelector('.sgst-cell').textContent=(gst/2).toFixed(2);
-  row.querySelector('.gst-cell').textContent=gst.toFixed(2);
-}
-function recalcRowMoney(row){
-  var total=cleanNum(row.querySelector('.total-cell').textContent);
-  var food=cleanNum(row.querySelector('.food-cell').textContent);
-  var adv=cleanNum(row.querySelector('.advance-cell').textContent);
-  var balRecv=cleanNum(row.querySelector('.balrecv-cell').textContent);
-  var grand=total+food;
-  row.querySelector('.grand-cell').textContent=grand.toFixed(2);
-  row.querySelector('.balance-cell').textContent=(grand-adv-balRecv).toFixed(2);
-}
-function recalcTotals(){
-  var tB=0,tC=0,tS=0,tG=0,tT=0,tA=0,tR=0,tF=0,tGr=0,tBal=0;
-  var rows=document.querySelectorAll('#tableBody tr');
-  for(var i=0;i<rows.length;i++){ var r=rows[i];
-    tB+=cleanNum(r.querySelector('.base-cell').textContent); tC+=cleanNum(r.querySelector('.cgst-cell').textContent);
-    tS+=cleanNum(r.querySelector('.sgst-cell').textContent); tG+=cleanNum(r.querySelector('.gst-cell').textContent);
-    tT+=cleanNum(r.querySelector('.total-cell').textContent); tA+=cleanNum(r.querySelector('.advance-cell').textContent);
-    tR+=cleanNum(r.querySelector('.balrecv-cell').textContent); tF+=cleanNum(r.querySelector('.food-cell').textContent);
-    tGr+=cleanNum(r.querySelector('.grand-cell').textContent); tBal+=cleanNum(r.querySelector('.balance-cell').textContent);
-  }
-  document.getElementById('totalWithoutGst').textContent=tB.toFixed(2);
-  document.getElementById('totalCgst').textContent=tC.toFixed(2);
-  document.getElementById('totalSgst').textContent=tS.toFixed(2);
-  document.getElementById('totalGst').textContent=tG.toFixed(2);
-  document.getElementById('totalWithGst').textContent=tT.toFixed(2);
-  document.getElementById('totalFood').textContent=tF.toFixed(2);
-  document.getElementById('totalGrand').textContent=tGr.toFixed(2);
-  document.getElementById('totalAdvance').textContent=tA.toFixed(2);
-  document.getElementById('totalBalRecv').textContent=tR.toFixed(2);
-  document.getElementById('totalBalance').textContent=tBal.toFixed(2);
-  updateBillSelector(); updateDashboard(); scheduleSave();
-}
-function updateDashboard(){
-  var today=new Date().toISOString().slice(0,10);
-  var ci=0,co=0,occ=0,pend=0; var rows=document.querySelectorAll('#tableBody tr');
-  for(var i=0;i<rows.length;i++){ var r=rows[i];
-    var inD=r.querySelector('.in-date').value, outD=r.querySelector('.out-date').value;
-    var room=r.cells[8].textContent.trim(); var bal=cleanNum(r.querySelector('.balance-cell').textContent);
-    if(inD===today)ci++; if(outD===today)co++; if(bal>0)pend+=bal;
-    if(room){ var inOk=!inD||inD<=today, outOk=!outD||outD>=today; if(inOk&&outOk)occ++; }
-  }
-  document.getElementById('statCheckin').textContent=ci; document.getElementById('statCheckout').textContent=co;
-  document.getElementById('statBalance').textContent='₹'+pend.toFixed(2); document.getElementById('statOccupied').textContent=occ;
-}
-function addRow(){ createRow(); resequence(); recalcTotals(); }
-function deleteRow(row){ row.remove(); resequence(); recalcTotals(); }
-function resequence(){ var rows=document.querySelectorAll('#tableBody tr'); for(var i=0;i<rows.length;i++){ rows[i].cells[0].textContent=i+1; } }
-function updateBillSelector(){
-  var sel=document.getElementById('billRowSelect'); var prev=sel.value; var rows=document.querySelectorAll('#tableBody tr'); sel.innerHTML='';
-  for(var i=0;i<rows.length;i++){ var name=rows[i].cells[2].textContent.trim()||'(no name)'; var bn=rows[i].cells[1].textContent.trim(); var o=document.createElement('option'); o.value=i; o.textContent='Row '+(i+1)+' - '+name+' ('+bn+')'; sel.appendChild(o); }
-  if(prev!==''&&rows[prev])sel.value=prev;
-}
-function exportCSV(){
-  var rows=document.querySelectorAll('#tableBody tr');
-  var csv=['Bill No,Name,Other Guests,Phone,Aadhaar,Company,GST No,Room,Check-in Date,Check-in Time,Check-out Date,Check-out Time,No of Days,Per Day Rate,Amount w/o GST,CGST,SGST,Total GST,Room Total,Food,Grand Total,Advance Paid,Advance Mode,Balance Received,Balance Mode,Balance Due'];
-  for(var i=0;i<rows.length;i++){ var r=rows[i],c=r.cells;
-    csv.push([c[1].textContent.trim(),c[2].textContent.trim(),c[3].textContent.trim().replace(/,/g,';'),c[4].textContent.trim(),c[5].textContent.trim(),c[6].textContent.trim(),c[7].textContent.trim(),c[8].textContent.trim(),r.querySelector('.in-date').value,r.querySelector('.in-time').value,r.querySelector('.out-date').value,r.querySelector('.out-time').value,r.querySelector('.days-cell').textContent.trim(),r.querySelector('.per-day-cell').textContent.trim(),r.querySelector('.base-cell').textContent.trim(),r.querySelector('.cgst-cell').textContent.trim(),r.querySelector('.sgst-cell').textContent.trim(),r.querySelector('.gst-cell').textContent.trim(),r.querySelector('.total-cell').textContent.trim(),r.querySelector('.food-cell').textContent.trim(),r.querySelector('.grand-cell').textContent.trim(),r.querySelector('.advance-cell').textContent.trim(),r.querySelector('.adv-mode').value,r.querySelector('.balrecv-cell').textContent.trim(),r.querySelector('.bal-mode').value,r.querySelector('.balance-cell').textContent.trim()].join(',')); }
-  downloadFile(csv.join('\n'),'kalash_hotel_register.csv','text/csv');
-}
-
-/* whatsapp */
-function openWhatsappModal(){ document.getElementById('pasteArea').value=''; ['wa_name','wa_other','wa_phone','wa_aadhaar','wa_company','wa_gst','wa_room'].forEach(function(id){document.getElementById(id).value='';}); document.getElementById('whatsappOverlay').style.display='block'; }
-function closeWhatsappModal(){ document.getElementById('whatsappOverlay').style.display='none'; }
-function parseWhatsappText(){
-  var text=document.getElementById('pasteArea').value;
-  function get(labels){ for(var i=0;i<labels.length;i++){ var m=text.match(new RegExp(labels[i]+'\\s*[:\\-]\\s*(.+)','i')); if(m)return m[1].split('\n')[0].trim(); } return ''; }
-  var phone=get(['phone','mobile','contact','whatsapp number']); if(!phone){var m=text.match(/(?:\+?\d{1,3}[\s-]?)?\d{10}/); if(m)phone=m[0].trim();}
-  var aadhaar=get(['aadhaar number','aadhaar','aadhar number','aadhar']); if(!aadhaar){var m2=text.match(/\b\d{4}\s?\d{4}\s?\d{4}\b/); if(m2)aadhaar=m2[0].trim();}
-  var gst=get(['gst number','gst','gstin']); if(!gst){var m3=text.match(/\b\d{2}[A-Z]{5}\d{4}[A-Z]\d[Z][A-Z\d]\b/i); if(m3)gst=m3[0].toUpperCase();}
-  var name=get(['name']); if(!name){var ls=text.split('\n'); for(var j=0;j<ls.length;j++){var l=ls[j].trim(); if(l&&!/^\+?\d/.test(l)){name=l;break;}}}
-  document.getElementById('wa_name').value=name; document.getElementById('wa_phone').value=phone; document.getElementById('wa_aadhaar').value=aadhaar; document.getElementById('wa_company').value=get(['company']); document.getElementById('wa_gst').value=gst; document.getElementById('wa_room').value=get(['room number','room']);
-}
-function addRowFromWhatsapp(){
-  function val(id){return document.getElementById(id).value.trim();}
-  var d={name:val('wa_name'),otherGuests:val('wa_other'),phone:val('wa_phone'),aadhaar:val('wa_aadhaar'),company:val('wa_company'),gstNumber:val('wa_gst'),room:val('wa_room')};
-  var rows=document.querySelectorAll('#tableBody tr'),filled=false;
-  for(var i=0;i<rows.length;i++){ var r=rows[i];
-    if(!r.cells[2].textContent.trim()&&!r.cells[4].textContent.trim()){ r.cells[2].textContent=d.name;r.cells[3].textContent=d.otherGuests;r.cells[4].textContent=d.phone;r.cells[5].textContent=d.aadhaar;r.cells[6].textContent=d.company;r.cells[7].textContent=d.gstNumber;r.cells[8].textContent=d.room; filled=true; break; } }
-  if(!filled){ createRow(d); resequence(); }
-  recalcTotals(); closeWhatsappModal();
-}
-
-/* logo */
-var logoSVG='<svg width="130" height="150" viewBox="0 0 400 420" xmlns="http://www.w3.org/2000/svg"><g transform="translate(200,195)">'+
-'<path d="M0,-130 C-8,-108 -8,-85 0,-68 C8,-85 8,-108 0,-130Z" fill="#8B1C1C"/><path d="M-30,-124 C-42,-103 -44,-80 -34,-63 C-22,-78 -18,-100 -30,-124Z" fill="#8B1C1C"/><path d="M-58,-110 C-72,-88 -74,-65 -62,-50 C-50,-63 -46,-86 -58,-110Z" fill="#8B1C1C"/><path d="M-82,-88 C-96,-66 -96,-44 -84,-30 C-72,-43 -70,-66 -82,-88Z" fill="#8B1C1C"/><path d="M-100,-60 C-112,-38 -110,-16 -98,-4 C-88,-16 -88,-38 -100,-60Z" fill="#8B1C1C"/><path d="M30,-124 C42,-103 44,-80 34,-63 C22,-78 18,-100 30,-124Z" fill="#8B1C1C"/><path d="M58,-110 C72,-88 74,-65 62,-50 C50,-63 46,-86 58,-110Z" fill="#8B1C1C"/><path d="M82,-88 C96,-66 96,-44 84,-30 C72,-43 70,-66 82,-88Z" fill="#8B1C1C"/><path d="M100,-60 C112,-38 110,-16 98,-4 C88,-16 88,-38 100,-60Z" fill="#8B1C1C"/>'+
-'<path d="M0,-118 C-9,-96 -9,-75 0,-60 C9,-75 9,-96 0,-118Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M-26,-110 C-36,-89 -36,-68 -26,-54 C-16,-67 -14,-88 -26,-110Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M-50,-94 C-62,-73 -62,-52 -50,-38 C-40,-52 -38,-73 -50,-94Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M-72,-72 C-82,-52 -80,-32 -68,-20 C-58,-32 -58,-52 -72,-72Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M26,-110 C36,-89 36,-68 26,-54 C16,-67 14,-88 26,-110Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M50,-94 C62,-73 62,-52 50,-38 C40,-52 38,-73 50,-94Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><path d="M72,-72 C82,-52 80,-32 68,-20 C58,-32 58,-52 72,-72Z" fill="white" stroke="#8B1C1C" stroke-width="2"/>'+
-'<rect x="-26" y="-58" width="52" height="7" rx="3" fill="white" stroke="#8B1C1C" stroke-width="1.8"/><rect x="-18" y="-51" width="36" height="11" rx="2" fill="white" stroke="#8B1C1C" stroke-width="1.8"/><path d="M-18,-40 C-40,-34 -58,0 -56,34 C-54,62 -28,78 0,78 C28,78 54,62 56,34 C58,0 40,-34 18,-40Z" fill="white" stroke="#8B1C1C" stroke-width="2"/><ellipse cx="0" cy="24" rx="36" ry="30" fill="none" stroke="#8B1C1C" stroke-width="1" stroke-dasharray="2.5,4"/><path d="M-56,76 C-60,84 -66,90 -70,96 L70,96 C66,90 60,84 56,76Z" fill="white" stroke="#8B1C1C" stroke-width="1.8"/><rect x="-72" y="96" width="144" height="12" rx="3" fill="white" stroke="#8B1C1C" stroke-width="1.8"/>'+
-'<g transform="translate(0,24)" stroke="#8B1C1C" stroke-width="3.5" stroke-linecap="square" fill="none"><line x1="-18" y1="0" x2="18" y2="0"/><line x1="0" y1="-18" x2="0" y2="18"/><polyline points="0,-18 10,-18 10,-8"/><polyline points="18,0 18,-10 8,-10"/><polyline points="0,18 -10,18 -10,8"/><polyline points="-18,0 -18,10 -8,10"/></g>'+
-'<text x="0" y="136" font-family="Georgia,serif" font-size="52" fill="#B8882A" text-anchor="middle" font-weight="bold" letter-spacing="5">KALASH</text><line x1="-130" y1="120" x2="-88" y2="120" stroke="#B8882A" stroke-width="1.5"/><line x1="88" y1="120" x2="130" y2="120" stroke="#B8882A" stroke-width="1.5"/><rect x="-62" y="146" width="124" height="26" rx="4" fill="#8B1C1C"/><polygon points="-62,146 -62,172 -72,159" fill="#8B1C1C"/><polygon points="62,146 62,172 72,159" fill="#8B1C1C"/><rect x="-62" y="146" width="124" height="2" fill="#C4923A"/><rect x="-62" y="170" width="124" height="2" fill="#C4923A"/><text x="0" y="164" font-family="Arial,sans-serif" font-size="12" fill="white" text-anchor="middle" letter-spacing="6" font-weight="bold">RESORT</text></g></svg>';
-
-function billHeader(subtitle){
-  return '<div style="text-align:center;border-bottom:3px solid #5c1a1a;padding-bottom:12px;margin-bottom:16px;"><div style="display:flex;justify-content:center;margin-bottom:8px;">'+logoSVG+'</div><h2 style="margin:0;color:#5c1a1a;">Kalash Resort and Marriage Garden</h2><div style="font-size:13px;margin-top:4px;">Bhilatdev, Seoni Malwa</div><div style="font-size:13px;">Phone: 8629974414 &nbsp;|&nbsp; GSTIN: 23ABEPC1627Q2ZQ</div>'+(subtitle?'<div style="font-size:13px;margin-top:6px;font-weight:bold;color:#7a1f2b;">'+subtitle+'</div>':'')+'</div>';
-}
-function paymentRows(advance,advMode,balRecv,balMode,balance){
-  var s='';
-  s+='<tr><td style="padding:6px;border-bottom:1px solid #eee;">Advance Paid ('+(advMode||'-')+')</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">- '+advance.toFixed(2)+'</td></tr>';
-  if(balRecv>0) s+='<tr><td style="padding:6px;border-bottom:1px solid #eee;">Balance Received ('+(balMode||'-')+')</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">- '+balRecv.toFixed(2)+'</td></tr>';
-  s+='<tr style="background:#fbeef0;font-weight:bold;"><td style="padding:6px;">Balance Due</td><td style="padding:6px;text-align:right;">₹ '+balance.toFixed(2)+'</td></tr>';
-  return s;
-}
-
-function generateBill(){
-  var idx=parseInt(document.getElementById('billRowSelect').value);
-  var rows=document.querySelectorAll('#tableBody tr');
-  if(!rows[idx]){ alert('Add a row first.'); return; }
-  var r=rows[idx], c=r.cells;
-  var billNo=c[1].textContent.trim(), name=c[2].textContent.trim()||'-', others=c[3].textContent.trim(), phone=c[4].textContent.trim()||'-', company=c[6].textContent.trim()||'-', gstNum=c[7].textContent.trim()||'-', room=c[8].textContent.trim()||'-';
-  var inDate=fmtDate(r.querySelector('.in-date').value), inTime=r.querySelector('.in-time').value||'-', outDate=fmtDate(r.querySelector('.out-date').value), outTime=r.querySelector('.out-time').value||'-';
-  var numDays=r.querySelector('.days-cell').textContent.trim()||'-', perDay=cleanNum(r.querySelector('.per-day-cell').textContent);
-  var base=cleanNum(r.querySelector('.base-cell').textContent), cgst=cleanNum(r.querySelector('.cgst-cell').textContent), sgst=cleanNum(r.querySelector('.sgst-cell').textContent), total=cleanNum(r.querySelector('.total-cell').textContent), food=cleanNum(r.querySelector('.food-cell').textContent), grand=cleanNum(r.querySelector('.grand-cell').textContent);
-  var advance=cleanNum(r.querySelector('.advance-cell').textContent), advMode=r.querySelector('.adv-mode').value, balRecv=cleanNum(r.querySelector('.balrecv-cell').textContent), balMode=r.querySelector('.bal-mode').value, balance=grand-advance-balRecv, mode=r.getAttribute('data-mode'), billDate=new Date().toLocaleDateString('en-IN');
-  var html='<div style="font-family:Arial,sans-serif;color:#111;">'+billHeader('')+
-  '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px;"><div><strong>Bill No:</strong> '+billNo+'</div><div><strong>Bill Date:</strong> '+billDate+'</div></div>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;"><tr><td style="padding:5px;width:40%;font-weight:bold;">Guest Name</td><td style="padding:5px;">'+name+'</td></tr>'+(others?'<tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Other Guests</td><td style="padding:5px;">'+others+'</td></tr>':'')+'<tr><td style="padding:5px;font-weight:bold;">Phone</td><td style="padding:5px;">'+phone+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Company</td><td style="padding:5px;">'+company+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Guest GSTIN</td><td style="padding:5px;">'+gstNum+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Room No.</td><td style="padding:5px;">'+room+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Check-in</td><td style="padding:5px;">'+inDate+' at '+inTime+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Check-out</td><td style="padding:5px;">'+outDate+' at '+outTime+'</td></tr><tr><td style="padding:5px;font-weight:bold;">No. of Days</td><td style="padding:5px;">'+numDays+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Per Day Rate</td><td style="padding:5px;">₹ '+perDay.toFixed(2)+' <em style="color:#555;font-size:11px;">('+(mode==='with'?'incl. GST':'excl. GST')+')</em></td></tr></table>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #ccc;"><tr style="background:#5c1a1a;color:white;"><th style="padding:6px;text-align:left;">Description</th><th style="padding:6px;text-align:right;">Amount (₹)</th></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">Room Charges (excl. GST)</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+base.toFixed(2)+'</td></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">CGST @ 2.5%</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+cgst.toFixed(2)+'</td></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">SGST @ 2.5%</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+sgst.toFixed(2)+'</td></tr><tr style="background:#ecd5d8;font-weight:bold;"><td style="padding:6px;">Room Total (incl. GST)</td><td style="padding:6px;text-align:right;">₹ '+total.toFixed(2)+'</td></tr>'+(food>0?'<tr><td style="padding:6px;border-bottom:1px solid #eee;">Food Charges</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+food.toFixed(2)+'</td></tr>':'')+'<tr style="background:#e0c2c7;font-weight:bold;"><td style="padding:6px;">Grand Total</td><td style="padding:6px;text-align:right;">₹ '+grand.toFixed(2)+'</td></tr>'+paymentRows(advance,advMode,balRecv,balMode,balance)+'</table>'+
-  '<div style="margin-top:30px;font-size:12px;color:#555;text-align:center;">Thank you for staying with us. Computer generated bill.</div></div>';
-  document.getElementById('billContent').innerHTML=html;
-  document.getElementById('billOverlay').style.display='block';
-}
-function downloadBill(){
-  var content=document.getElementById('billContent').innerHTML;
-  var m=content.match(/(KR|PT|SP)-\d{3}/); var billNo=m?m[0]:'bill';
-  var full='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Bill '+billNo+'</title><style>body{font-family:Arial,sans-serif;margin:20px;}</style></head><body>'+content+'<script>window.onload=function(){window.print();};<\/script></body></html>';
-  downloadFile(full,'Bill_'+billNo+'.html','text/html');
-}
-function closeBill(){ document.getElementById('billOverlay').style.display='none'; }
-
-function hotelCollect(){
-  var rows=document.querySelectorAll('#tableBody tr'),out=[];
-  for(var i=0;i<rows.length;i++){ var r=rows[i],c=r.cells;
-    out.push({billNo:c[1].textContent.trim(),name:c[2].textContent.trim(),otherGuests:c[3].textContent.trim(),phone:c[4].textContent.trim(),aadhaar:c[5].textContent.trim(),company:c[6].textContent.trim(),gstNumber:c[7].textContent.trim(),room:c[8].textContent.trim(),inDate:r.querySelector('.in-date').value,inTime:r.querySelector('.in-time').value,outDate:r.querySelector('.out-date').value,outTime:r.querySelector('.out-time').value,numDays:r.querySelector('.days-cell').textContent.trim(),perDay:r.querySelector('.per-day-cell').textContent.trim(),mode:r.getAttribute('data-mode'),base:r.querySelector('.base-cell').textContent.trim(),total:r.querySelector('.total-cell').textContent.trim(),food:r.querySelector('.food-cell').textContent.trim(),advance:r.querySelector('.advance-cell').textContent.trim(),advMode:r.querySelector('.adv-mode').value,balRecv:r.querySelector('.balrecv-cell').textContent.trim(),balMode:r.querySelector('.bal-mode').value}); }
-  return {rows:out};
-}
-function scheduleSave(){
-  var s=document.getElementById('saveStatus'); if(s){s.textContent='Saving...';s.classList.add('saving');}
-  clearTimeout(saveTimeout);
-  saveTimeout=setTimeout(function(){ storage.set(STORAGE_KEY,JSON.stringify(hotelCollect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} }); },600);
-}
-
-/* ===================== GENERIC BOOKING (pool & party) ===================== */
-function SimpleBooking(cfg){
-  var self={}; var rN=0;
-  function nextNo(){ counters[cfg.counterKey]++; saveCounters(); return cfg.prefix+'-'+pad3(counters[cfg.counterKey]); }
-
-  self.createRow=function(d){
-    d=d||{}; rN++;
-    var tr=document.createElement('tr');
-    var billNo=d.billNo||nextNo();
-    var h='';
-    cfg.columns.forEach(function(col){
-      if(col.type==='index') h+='<td data-label="Row">'+rN+'</td>';
-      else if(col.type==='bill') h+='<td data-label="'+col.label+'" contenteditable="true" class="bk-bill">'+billNo+'</td>';
-      else if(col.type==='text') h+='<td data-label="'+col.label+'" contenteditable="true" class="bk-'+col.field+'">'+(d[col.field]||'')+'</td>';
-      else if(col.type==='date') h+='<td data-label="'+col.label+'"><input type="date" class="bk-'+col.field+'" value="'+(d[col.field]||'')+'"></td>';
-      else if(col.type==='num') h+='<td data-label="'+col.label+'" contenteditable="true" class="editable-num bk-'+col.field+'">'+(d[col.field]||'')+'</td>';
-      else if(col.type==='calc') h+='<td data-label="'+col.label+'" class="num-cell bk-'+col.field+'">0.00</td>';
-      else if(col.type==='pay') h+='<td data-label="'+col.label+'">'+paySelect('bk-'+col.field)+'</td>';
-      else if(col.type==='del') h+='<td data-label=""><button class="del-btn">X</button></td>';
-    });
-    tr.innerHTML=h;
-    document.getElementById(cfg.tbodyId).appendChild(tr);
-    cfg.columns.forEach(function(col){ if(col.type==='pay'){ tr.querySelector('.bk-'+col.field).value=d[col.field]||''; } });
-    wire(tr);
-    cfg.recalc(tr);
-  };
-  function wire(tr){
-    var eds=tr.querySelectorAll('[contenteditable="true"]');
-    for(var i=0;i<eds.length;i++){ eds[i].addEventListener('input',function(){ cfg.recalc(tr); self.recalcTotals(); self.save(); }); }
-    var dates=tr.querySelectorAll('input[type=date]');
-    for(var j=0;j<dates.length;j++){ dates[j].addEventListener('change',function(){ self.save(); }); }
-    var sels=tr.querySelectorAll('select');
-    for(var k=0;k<sels.length;k++){ sels[k].addEventListener('change',function(){ self.save(); }); }
-    var del=tr.querySelector('.del-btn'); if(del) del.addEventListener('click',function(){ tr.remove(); self.resequence(); self.recalcTotals(); });
-  }
-  self.addRow=function(){ self.createRow(); self.resequence(); self.recalcTotals(); };
-  self.resequence=function(){ var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr'); for(var i=0;i<rows.length;i++){ rows[i].cells[0].textContent=i+1; } };
-  self.recalcTotals=function(){
-    var sums={}; cfg.sums.forEach(function(s){ sums[s.id]=0; });
-    var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr');
-    for(var i=0;i<rows.length;i++){ var r=rows[i]; cfg.sums.forEach(function(s){ sums[s.id]+=cleanNum(r.querySelector(s.cls).textContent); }); }
-    cfg.sums.forEach(function(s){ document.getElementById(s.id).textContent=sums[s.id].toFixed(2); });
-    if(cfg.onChange) cfg.onChange();
-    self.save();
-  };
-  self.collect=function(){
-    var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr'),out=[];
-    for(var i=0;i<rows.length;i++){ var r=rows[i]; var obj={billNo:r.querySelector('.bk-bill').textContent.trim()};
-      cfg.columns.forEach(function(col){ if(!col.field||col.type==='calc')return; var el=r.querySelector('.bk-'+col.field); if(col.type==='date'||col.type==='pay')obj[col.field]=el.value; else obj[col.field]=el.textContent.trim(); });
-      out.push(obj); }
-    return {rows:out};
-  };
-  self.loadRows=function(arr){ document.getElementById(cfg.tbodyId).innerHTML=''; rN=0; for(var i=0;i<arr.length;i++){ self.createRow(arr[i]); } self.resequence(); self.recalcTotals(); };
-  self.exportCSV=function(){
-    var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr');
-    var header=[]; cfg.columns.forEach(function(col){ if(col.type!=='index'&&col.type!=='del') header.push(col.label); });
-    var csv=[header.join(',')];
-    for(var i=0;i<rows.length;i++){ var r=rows[i]; var line=[];
-      cfg.columns.forEach(function(col){ if(col.type==='index'||col.type==='del')return;
-        if(col.type==='bill')line.push(r.querySelector('.bk-bill').textContent.trim());
-        else if(col.type==='pay')line.push(r.querySelector('.bk-'+col.field).value);
-        else if(col.type==='date')line.push(r.querySelector('.bk-'+col.field).value);
-        else line.push(r.querySelector('.bk-'+col.field).textContent.trim().replace(/,/g,';')); });
-      csv.push(line.join(',')); }
-    downloadFile(csv.join('\n'),cfg.csvName,'text/csv');
-  };
-  self.save=function(){ var s=document.getElementById('saveStatus'); if(s){s.textContent='Saving...';s.classList.add('saving');} storage.set(cfg.storageKey,JSON.stringify(self.collect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} }); };
-  self.load=function(){ return storage.get(cfg.storageKey).then(function(res){ if(res&&res.value){ var p=JSON.parse(res.value); if(p.rows&&p.rows.length){ self.loadRows(p.rows); return true; } } return false; }).catch(function(){ return false; }); };
-  return self;
-}
-
-function bookingBalance(tr,total){
-  var adv=cleanNum(tr.querySelector('.bk-advance').textContent);
-  var balRecv=cleanNum(tr.querySelector('.bk-balrecv').textContent);
-  tr.querySelector('.bk-balance').textContent=(total-adv-balRecv).toFixed(2);
-}
-
-var pool=SimpleBooking({
-  prefix:'SP', tbodyId:'poolBody', storageKey:'kalash_pool_v2', counterKey:'pool', csvName:'kalash_pool_bookings.csv',
-  onChange:function(){ updatePoolBillSelector(); },
-  sums:[{cls:'.bk-total',id:'poolTotTotal'},{cls:'.bk-advance',id:'poolTotAdv'},{cls:'.bk-balrecv',id:'poolTotRecv'},{cls:'.bk-balance',id:'poolTotBal'}],
-  columns:[
-    {type:'index',label:'#'},{type:'bill',label:'Booking No'},
-    {type:'text',field:'name',label:'Name'},{type:'text',field:'phone',label:'Phone'},
-    {type:'date',field:'date',label:'Date'},{type:'text',field:'slot',label:'Time Slot'},
-    {type:'num',field:'persons',label:'No. of Persons'},{type:'num',field:'rate',label:'Per Person Rate'},
-    {type:'num',field:'total',label:'Total Amount'},
-    {type:'num',field:'advance',label:'Advance Paid'},{type:'pay',field:'advMode',label:'Advance Mode'},
-    {type:'num',field:'balrecv',label:'Balance Received'},{type:'pay',field:'balMode',label:'Balance Mode'},
-    {type:'calc',field:'balance',label:'Balance Due'},{type:'del',label:''}
-  ],
-  recalc:function(tr){
-    var persons=cleanNum(tr.querySelector('.bk-persons').textContent), rate=cleanNum(tr.querySelector('.bk-rate').textContent);
-    var totalCell=tr.querySelector('.bk-total'); var total;
-    if(persons>0&&rate>0){ total=persons*rate; totalCell.textContent=total.toFixed(2); totalCell.setAttribute('contenteditable','false'); }
-    else { totalCell.setAttribute('contenteditable','true'); total=cleanNum(totalCell.textContent); }
-    bookingBalance(tr,total);
-  }
-});
-
-var party=SimpleBooking({
-  prefix:'PT', tbodyId:'partyBody', storageKey:'kalash_party_v4', counterKey:'party', csvName:'kalash_party_bookings.csv',
-  onChange:function(){ updatePartyBillSelector(); },
-  sums:[{cls:'.bk-total',id:'partyTotTotal'},{cls:'.bk-advance',id:'partyTotAdv'},{cls:'.bk-balrecv',id:'partyTotRecv'},{cls:'.bk-balance',id:'partyTotBal'}],
-  columns:[
-    {type:'index',label:'#'},{type:'bill',label:'Booking No'},
-    {type:'text',field:'name',label:'Name'},{type:'text',field:'phone',label:'Phone'},
-    {type:'text',field:'eventType',label:'Event Type'},{type:'date',field:'date',label:'Event Date'},
-    {type:'num',field:'guests',label:'No. of Guests'},{type:'num',field:'perPlate',label:'Per Plate Cost'},
-    {type:'num',field:'total',label:'Total Amount'},
-    {type:'num',field:'advance',label:'Advance Paid'},{type:'pay',field:'advMode',label:'Advance Mode'},
-    {type:'num',field:'balrecv',label:'Balance Received'},{type:'pay',field:'balMode',label:'Balance Mode'},
-    {type:'calc',field:'balance',label:'Balance Due'},{type:'del',label:''}
-  ],
-  recalc:function(tr){
-    var guests=cleanNum(tr.querySelector('.bk-guests').textContent), perPlate=cleanNum(tr.querySelector('.bk-perPlate').textContent);
-    var totalCell=tr.querySelector('.bk-total'); var total;
-    if(guests>0&&perPlate>0){ total=guests*perPlate; totalCell.textContent=total.toFixed(2); totalCell.setAttribute('contenteditable','false'); }
-    else { totalCell.setAttribute('contenteditable','true'); total=cleanNum(totalCell.textContent); }
-    bookingBalance(tr,total);
-  }
-});
-
-function updatePoolBillSelector(){
-  var sel=document.getElementById('poolBillSelect'); if(!sel)return; var prev=sel.value; var rows=document.querySelectorAll('#poolBody tr'); sel.innerHTML='';
-  for(var i=0;i<rows.length;i++){ var name=rows[i].querySelector('.bk-name').textContent.trim()||'(no name)'; var bn=rows[i].querySelector('.bk-bill').textContent.trim(); var o=document.createElement('option'); o.value=i; o.textContent='Row '+(i+1)+' - '+name+' ('+bn+')'; sel.appendChild(o); }
-  if(prev!==''&&rows[prev])sel.value=prev;
-}
-function updatePartyBillSelector(){
-  var sel=document.getElementById('partyBillSelect'); if(!sel)return; var prev=sel.value; var rows=document.querySelectorAll('#partyBody tr'); sel.innerHTML='';
-  for(var i=0;i<rows.length;i++){ var name=rows[i].querySelector('.bk-name').textContent.trim()||'(no name)'; var bn=rows[i].querySelector('.bk-bill').textContent.trim(); var o=document.createElement('option'); o.value=i; o.textContent='Row '+(i+1)+' - '+name+' ('+bn+')'; sel.appendChild(o); }
-  if(prev!==''&&rows[prev])sel.value=prev;
-}
-
-function generatePoolBill(){
-  var idx=parseInt(document.getElementById('poolBillSelect').value); var rows=document.querySelectorAll('#poolBody tr');
-  if(!rows[idx]){ alert('Add a booking first.'); return; } var r=rows[idx];
-  var billNo=r.querySelector('.bk-bill').textContent.trim(), name=r.querySelector('.bk-name').textContent.trim()||'-', phone=r.querySelector('.bk-phone').textContent.trim()||'-', date=fmtDate(r.querySelector('.bk-date').value), slot=r.querySelector('.bk-slot').textContent.trim()||'-', persons=r.querySelector('.bk-persons').textContent.trim()||'-', rate=cleanNum(r.querySelector('.bk-rate').textContent), total=cleanNum(r.querySelector('.bk-total').textContent), advance=cleanNum(r.querySelector('.bk-advance').textContent), advMode=r.querySelector('.bk-advMode').value, balRecv=cleanNum(r.querySelector('.bk-balrecv').textContent), balMode=r.querySelector('.bk-balMode').value, balance=total-advance-balRecv, billDate=new Date().toLocaleDateString('en-IN');
-  var html='<div style="font-family:Arial,sans-serif;color:#111;">'+billHeader('SWIMMING POOL BOOKING')+
-  '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px;"><div><strong>Booking No:</strong> '+billNo+'</div><div><strong>Bill Date:</strong> '+billDate+'</div></div>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;"><tr><td style="padding:5px;width:40%;font-weight:bold;">Name</td><td style="padding:5px;">'+name+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Phone</td><td style="padding:5px;">'+phone+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Date</td><td style="padding:5px;">'+date+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Time Slot</td><td style="padding:5px;">'+slot+'</td></tr><tr><td style="padding:5px;font-weight:bold;">No. of Persons</td><td style="padding:5px;">'+persons+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Per Person Rate</td><td style="padding:5px;">₹ '+rate.toFixed(2)+'</td></tr></table>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #ccc;"><tr style="background:#5c1a1a;color:white;"><th style="padding:6px;text-align:left;">Description</th><th style="padding:6px;text-align:right;">Amount (₹)</th></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">'+persons+' Persons × ₹'+rate.toFixed(2)+'</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+total.toFixed(2)+'</td></tr><tr style="background:#ecd5d8;font-weight:bold;"><td style="padding:6px;">Total Amount</td><td style="padding:6px;text-align:right;">₹ '+total.toFixed(2)+'</td></tr>'+paymentRows(advance,advMode,balRecv,balMode,balance)+'</table>'+
-  '<div style="margin-top:30px;font-size:12px;color:#555;text-align:center;">Thank you. Computer generated bill.</div></div>';
-  document.getElementById('billContent').innerHTML=html; document.getElementById('billOverlay').style.display='block';
-}
-function generatePartyBill(){
-  var idx=parseInt(document.getElementById('partyBillSelect').value); var rows=document.querySelectorAll('#partyBody tr');
-  if(!rows[idx]){ alert('Add a booking first.'); return; } var r=rows[idx];
-  var billNo=r.querySelector('.bk-bill').textContent.trim(), name=r.querySelector('.bk-name').textContent.trim()||'-', phone=r.querySelector('.bk-phone').textContent.trim()||'-', eventType=r.querySelector('.bk-eventType').textContent.trim()||'-', date=fmtDate(r.querySelector('.bk-date').value), guests=r.querySelector('.bk-guests').textContent.trim()||'-', perPlate=cleanNum(r.querySelector('.bk-perPlate').textContent), total=cleanNum(r.querySelector('.bk-total').textContent), advance=cleanNum(r.querySelector('.bk-advance').textContent), advMode=r.querySelector('.bk-advMode').value, balRecv=cleanNum(r.querySelector('.bk-balrecv').textContent), balMode=r.querySelector('.bk-balMode').value, balance=total-advance-balRecv, billDate=new Date().toLocaleDateString('en-IN');
-  var html='<div style="font-family:Arial,sans-serif;color:#111;">'+billHeader('PARTY / MARRIAGE GARDEN BOOKING')+
-  '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px;"><div><strong>Booking No:</strong> '+billNo+'</div><div><strong>Bill Date:</strong> '+billDate+'</div></div>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;"><tr><td style="padding:5px;width:40%;font-weight:bold;">Name</td><td style="padding:5px;">'+name+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Phone</td><td style="padding:5px;">'+phone+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Event Type</td><td style="padding:5px;">'+eventType+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Event Date</td><td style="padding:5px;">'+date+'</td></tr><tr><td style="padding:5px;font-weight:bold;">No. of Guests</td><td style="padding:5px;">'+guests+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Per Plate Cost</td><td style="padding:5px;">₹ '+perPlate.toFixed(2)+'</td></tr></table>'+
-  '<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #ccc;"><tr style="background:#5c1a1a;color:white;"><th style="padding:6px;text-align:left;">Description</th><th style="padding:6px;text-align:right;">Amount (₹)</th></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">'+guests+' Guests × ₹'+perPlate.toFixed(2)+' per plate</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+total.toFixed(2)+'</td></tr><tr style="background:#ecd5d8;font-weight:bold;"><td style="padding:6px;">Total Amount</td><td style="padding:6px;text-align:right;">₹ '+total.toFixed(2)+'</td></tr>'+paymentRows(advance,advMode,balRecv,balMode,balance)+'</table>'+
-  '<div style="margin-top:30px;font-size:12px;color:#555;text-align:center;">Thank you for booking with us. Computer generated bill.</div></div>';
-  document.getElementById('billContent').innerHTML=html; document.getElementById('billOverlay').style.display='block';
-}
-
-/* backup / restore */
-function backupData(){ var data={version:3, counters:counters, hotel:hotelCollect(), pool:pool.collect(), party:party.collect()}; var stamp=new Date().toISOString().slice(0,10); downloadFile(JSON.stringify(data,null,2),'kalash_backup_'+stamp+'.json','application/json'); }
-function restoreData(event){
-  var file=event.target.files[0]; if(!file)return; var reader=new FileReader();
-  reader.onload=function(e){ try{ var p=JSON.parse(e.target.result); if(!confirm('This will replace ALL current data with the backup. Continue?')){ event.target.value=''; return; }
-    if(p.counters){ counters.hotel=p.counters.hotel||counters.hotel; counters.pool=p.counters.pool||counters.pool; counters.party=p.counters.party||counters.party; saveCounters(); }
-    if(p.hotel&&p.hotel.rows){ document.getElementById('tableBody').innerHTML=''; rowCount=0; for(var i=0;i<p.hotel.rows.length;i++){createRow(p.hotel.rows[i]);} resequence(); recalcTotals(); }
-    if(p.pool&&p.pool.rows){ pool.loadRows(p.pool.rows); }
-    if(p.party&&p.party.rows){ party.loadRows(p.party.rows); }
-    alert('Backup restored successfully.'); }catch(err){ alert('Could not read this file.'); } event.target.value=''; };
-  reader.readAsText(file);
-}
-
-/* init */
-loadCounters().then(function(){
-  return storage.get(STORAGE_KEY).then(function(r){
-    if(r&&r.value){ var p=JSON.parse(r.value); if(p.rows&&p.rows.length){ for(var i=0;i<p.rows.length;i++){createRow(p.rows[i]);} recalcTotals(); return; } }
-    for(var i=0;i<5;i++){ createRow(); } recalcTotals();
-  }).catch(function(){ for(var i=0;i<5;i++){ createRow(); } recalcTotals(); });
-}).then(function(){
-  updateBillSelector();
-  return pool.load();
-}).then(function(l){
-  if(!l){ for(var i=0;i<3;i++){ pool.createRow(); } pool.resequence(); pool.recalcTotals(); }
-  return party.load();
-}).then(function(l){
-  if(!l){ for(var i=0;i<3;i++){ party.createRow(); } party.resequence(); party.recalcTotals(); }
-});
-</script>
-</body>
-</html>
