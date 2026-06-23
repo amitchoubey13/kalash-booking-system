@@ -128,10 +128,17 @@
   <button class="tab-btn active" id="tabbtn-hotel" onclick="showTab('hotel')">Hotel Register</button>
   <button class="tab-btn" id="tabbtn-pool" onclick="showTab('pool')">Swimming Pool</button>
   <button class="tab-btn" id="tabbtn-party" onclick="showTab('party')">Party Booking</button>
-  <span style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+  <span style="margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+    <span style="font-size:12px; color:#7a6464;">Google Review Link:</span>
+    <input id="reviewLinkInput" placeholder="https://g.page/r/.../review" style="width:170px; padding:5px 8px; border:1px solid #e0d2d2; border-radius:4px; font-size:12px;">
+    <button class="secondary" onclick="saveReviewLink()" style="padding:5px 10px; font-size:12px;">Save</button>
+    <span style="font-size:12px; color:#7a6464;">Manager WhatsApp No:</span>
+    <input id="managerPhoneInput" placeholder="e.g. 9876543210" style="width:130px; padding:5px 8px; border:1px solid #e0d2d2; border-radius:4px; font-size:12px;">
+    <button class="secondary" onclick="saveManagerPhone()" style="padding:5px 10px; font-size:12px;">Save</button>
     <button onclick="backupData()" class="secondary">Backup All</button>
     <button onclick="document.getElementById('restoreInput').click()" class="secondary">Restore</button>
     <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="restoreData(event)">
+    <button onclick="openContactsModal()" class="secondary">Guest Contacts</button>
     <span id="saveStatus" class="save-status">Saved</span>
   </span>
 </div>
@@ -162,7 +169,7 @@
       <th>No. of Days</th><th>Per Day Rate (₹)</th><th>Entry Mode</th><th>Amount without GST (₹)</th>
       <th>CGST 2.5% (₹)</th><th>SGST 2.5% (₹)</th><th>Total GST 5% (₹)</th><th>Room Total with GST (₹)</th>
       <th>Food Charges (₹)</th><th>Grand Total (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
+      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th>Breakfast</th><th>Notify</th><th>Review</th><th></th>
     </tr></thead>
     <tbody id="tableBody"></tbody>
     <tfoot><tr class="totals-row">
@@ -173,7 +180,7 @@
       <td data-label="Grand Total" id="totalGrand" class="num-cell">0.00</td>
       <td data-label="Advance" id="totalAdvance" class="num-cell">0.00</td><td></td>
       <td data-label="Balance Received" id="totalBalRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="totalBalance" class="num-cell">0.00</td><td></td>
+      <td data-label="Balance Due" id="totalBalance" class="num-cell">0.00</td><td></td><td></td><td></td><td></td>
     </tr></tfoot>
   </table>
   </div>
@@ -194,7 +201,7 @@
     <thead><tr>
       <th>#</th><th>Booking No</th><th>Name</th><th>Phone</th><th>Date</th><th>Time Slot</th>
       <th>No. of Persons</th><th>Per Person Rate (₹)</th><th>Total Amount (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
+      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th>Notify</th><th></th>
     </tr></thead>
     <tbody id="poolBody"></tbody>
     <tfoot><tr class="totals-row">
@@ -202,7 +209,7 @@
       <td data-label="Total Amount" id="poolTotTotal" class="num-cell">0.00</td>
       <td data-label="Advance" id="poolTotAdv" class="num-cell">0.00</td><td></td>
       <td data-label="Balance Received" id="poolTotRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="poolTotBal" class="num-cell">0.00</td><td></td>
+      <td data-label="Balance Due" id="poolTotBal" class="num-cell">0.00</td><td></td><td></td>
     </tr></tfoot>
   </table>
   </div>
@@ -223,7 +230,7 @@
     <thead><tr>
       <th>#</th><th>Booking No</th><th>Name</th><th>Phone</th><th>Event Type</th><th>Event Date</th>
       <th>No. of Guests</th><th>Per Plate Cost (₹)</th><th>Total Amount (₹)</th>
-      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th></th>
+      <th>Advance Paid (₹)</th><th>Advance Mode</th><th>Balance Received (₹)</th><th>Balance Mode</th><th>Balance Due (₹)</th><th>Notify</th><th>Menu</th><th></th>
     </tr></thead>
     <tbody id="partyBody"></tbody>
     <tfoot><tr class="totals-row">
@@ -231,7 +238,7 @@
       <td data-label="Total Amount" id="partyTotTotal" class="num-cell">0.00</td>
       <td data-label="Advance" id="partyTotAdv" class="num-cell">0.00</td><td></td>
       <td data-label="Balance Received" id="partyTotRecv" class="num-cell">0.00</td><td></td>
-      <td data-label="Balance Due" id="partyTotBal" class="num-cell">0.00</td><td></td>
+      <td data-label="Balance Due" id="partyTotBal" class="num-cell">0.00</td><td></td><td></td><td></td>
     </tr></tfoot>
   </table>
   </div>
@@ -269,7 +276,7 @@
 <div id="menuOverlay" class="modal-overlay">
   <div class="modal-box" style="max-width:780px;">
     <div class="modal-header"><strong>Party Menu Builder</strong>
-      <div><button onclick="saveMenuModal()" style="margin-right:8px;">Save Menu</button><button onclick="closeMenuModal()">Close</button></div>
+      <div><button onclick="sendPartyMenuToManager()" class="secondary" style="margin-right:8px;">Send to Manager</button><button onclick="saveMenuModal()" style="margin-right:8px;">Save Menu</button><button onclick="closeMenuModal()">Close</button></div>
     </div>
     <div class="modal-body">
       <div style="font-size:12px;color:#7a6464;margin-bottom:10px;">Tap an item below to add it, or drag it into "Selected Menu". Drag items in the Selected Menu list to reorder, or tap the X to remove.</div>
@@ -291,6 +298,58 @@
         <div style="flex:1;min-width:260px;">
           <div style="font-weight:600;font-size:13px;color:#5c1a1a;margin-bottom:6px;">Selected Menu</div>
           <ul id="menuSelected" style="list-style:none;margin:0;padding:0;min-height:360px;border:2px dashed #e0d2d2;border-radius:6px;padding:8px;background:#ffffff;"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="confirmOverlay" class="modal-overlay">
+  <div class="modal-box" style="max-width:380px; text-align:center;">
+    <div style="padding:30px 24px 20px;">
+      <div style="width:56px;height:56px;border-radius:50%;background:#e6f4ea;color:#2e7d32;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px;">✓</div>
+      <div id="confirmTitle" style="font-size:17px;font-weight:700;color:#1a1a1a;margin-bottom:14px;">Booking Confirmed</div>
+      <div id="confirmLines" style="text-align:left;font-size:13px;color:#3a3a3a;line-height:1.8;background:#fbf6f6;border:1px solid #ecdcdc;border-radius:6px;padding:12px 14px;"></div>
+      <button onclick="closeConfirmPopup()" style="margin-top:18px;width:100%;">OK</button>
+    </div>
+  </div>
+</div>
+
+<div id="contactsOverlay" class="modal-overlay">
+  <div class="modal-box" style="max-width:480px;">
+    <div class="modal-header"><strong>Guest Contacts</strong><button onclick="closeContactsModal()">Close</button></div>
+    <div class="modal-body" style="padding:0;">
+      <div style="font-size:12px;color:#7a6464;padding:10px 14px;border-bottom:1px solid #ecdcdc;">Every guest who has booked is saved here permanently — even if their booking row is later deleted — so you can reach out to them anytime.</div>
+      <div id="contactsList" style="max-height:400px;overflow:auto;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="breakfastOverlay" class="modal-overlay">
+  <div class="modal-box" style="max-width:780px;">
+    <div class="modal-header"><strong>Complimentary Breakfast Menu</strong>
+      <div><button onclick="sendBreakfastToManager()" class="secondary" style="margin-right:8px;">Send to Manager</button><button onclick="saveBreakfastModal()" style="margin-right:8px;">Save Menu</button><button onclick="closeBreakfastModal()">Close</button></div>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:#7a6464;margin-bottom:10px;">Tap an item below to add it, or drag it into "Selected Items". Drag items in the Selected list to reorder, or tap the X to remove.</div>
+      <div class="field-row" style="margin-bottom:14px;">
+        <input id="customBreakfastItem" placeholder="Add any other item (e.g. Stuffed Paratha)" style="flex:1;">
+        <button type="button" class="secondary" onclick="addCustomBreakfastItem()">+ Add to this booking</button>
+      </div>
+      <div class="field-row" style="margin-bottom:14px; background:#fbf6f6; border:1px solid #ecdcdc; border-radius:6px; padding:10px; flex-wrap:wrap;">
+        <input id="newBreakfastCatalogItem" placeholder="New item name" style="flex:1;">
+        <select id="newBreakfastCatalogCategory" onchange="onBreakfastCategoryChange()" style="padding:6px; border:1px solid #e0d2d2; border-radius:4px; font-size:13px;"></select>
+        <input id="newBreakfastCategoryName" placeholder="New category name" style="flex:1; display:none;">
+        <button type="button" onclick="addToBreakfastCatalog()">+ Save to Catalog</button>
+      </div>
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:260px;">
+          <div style="font-weight:600;font-size:13px;color:#5c1a1a;margin-bottom:6px;">Breakfast Catalog</div>
+          <div id="breakfastCatalog" style="max-height:360px;overflow:auto;border:1px solid #ecdcdc;border-radius:6px;padding:8px;background:#fbf6f6;"></div>
+        </div>
+        <div style="flex:1;min-width:260px;">
+          <div style="font-weight:600;font-size:13px;color:#5c1a1a;margin-bottom:6px;">Selected Items</div>
+          <ul id="breakfastSelected" style="list-style:none;margin:0;padding:0;min-height:360px;border:2px dashed #e0d2d2;border-radius:6px;padding:8px;background:#ffffff;"></ul>
         </div>
       </div>
     </div>
@@ -373,6 +432,246 @@ var counters={hotel:0,pool:0,party:0};
 function saveCounters(){ storage.set(COUNTER_KEY,JSON.stringify(counters)).catch(function(){}); }
 function loadCounters(){ return storage.get(COUNTER_KEY).then(function(r){ if(r&&r.value){ var p=JSON.parse(r.value); counters.hotel=p.hotel||0; counters.pool=p.pool||0; counters.party=p.party||0; } }).catch(function(){}); }
 
+/* on-screen confirmation popup */
+function showBookingConfirmedPopup(opts){
+  document.getElementById('confirmTitle').textContent = opts.title || 'Booking Confirmed';
+  var box=document.getElementById('confirmLines'); box.innerHTML='';
+  (opts.lines||[]).forEach(function(line){ if(!line) return; var d=document.createElement('div'); d.textContent=line; box.appendChild(d); });
+  document.getElementById('confirmOverlay').style.display='block';
+}
+function closeConfirmPopup(){ document.getElementById('confirmOverlay').style.display='none'; }
+
+/* ===================== COMPLIMENTARY BREAKFAST MENU ===================== */
+var BREAKFAST_CATALOG = {
+  'Breakfast Items': ['Sandwich','Poha','Aalu Bada','Puri Bhaji','Idli','Medu Bada'],
+  'Juices': ['Orange Juice','Mixed Fruit Juice','Watermelon Juice','Sweet Lime Juice']
+};
+var BREAKFAST_CATALOG_KEY='kalash_breakfast_catalog_v1';
+function loadBreakfastCatalog(){
+  return storage.get(BREAKFAST_CATALOG_KEY).then(function(r){
+    if(r&&r.value){
+      try{ var saved=JSON.parse(r.value); if(saved && Object.keys(saved).length){ BREAKFAST_CATALOG=saved; return; } }catch(e){}
+    }
+    return storage.set(BREAKFAST_CATALOG_KEY, JSON.stringify(BREAKFAST_CATALOG));
+  }).catch(function(){});
+}
+function saveFullBreakfastCatalog(){ return storage.set(BREAKFAST_CATALOG_KEY, JSON.stringify(BREAKFAST_CATALOG)); }
+
+var currentBreakfastRow=null, currentBreakfastList=[];
+
+function renderBreakfastCatalog(){
+  var box=document.getElementById('breakfastCatalog'); box.innerHTML='';
+  Object.keys(BREAKFAST_CATALOG).forEach(function(cat){
+    var h=document.createElement('div'); h.className='menu-category'; h.textContent=cat; box.appendChild(h);
+    BREAKFAST_CATALOG[cat].forEach(function(item){
+      var d=document.createElement('div'); d.className='menu-item'; d.setAttribute('draggable','true'); d.setAttribute('data-item',item);
+      var nameSpan=document.createElement('span'); nameSpan.className='cat-item-name'; nameSpan.textContent=item; nameSpan.style.flex='1';
+      var addIcon=document.createElement('span'); addIcon.className='add-icon'; addIcon.textContent='+';
+      var editIcon=document.createElement('span'); editIcon.className='edit-icon'; editIcon.textContent='✎'; editIcon.title='Rename';
+      var delIcon=document.createElement('span'); delIcon.className='catdel-icon'; delIcon.textContent='×'; delIcon.title='Delete from catalog';
+      d.appendChild(nameSpan); d.appendChild(editIcon); d.appendChild(delIcon); d.appendChild(addIcon);
+      d.addEventListener('click',function(e){ if(e.target===editIcon||e.target===delIcon) return; addBreakfastItem(item); });
+      d.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain', JSON.stringify({type:'new',item:item})); });
+      editIcon.addEventListener('click',function(e){
+        e.stopPropagation();
+        var input=document.createElement('input'); input.type='text'; input.value=item; input.style.flex='1'; input.style.fontSize='13px'; input.style.padding='2px 4px';
+        d.replaceChild(input, nameSpan); input.focus(); input.select();
+        function finishEdit(){
+          var newName=input.value.trim();
+          if(newName && newName!==item){ renameBreakfastCatalogItem(cat,item,newName); }
+          else { renderBreakfastCatalog(); }
+        }
+        input.addEventListener('keydown',function(ev){ if(ev.key==='Enter'){ finishEdit(); } if(ev.key==='Escape'){ renderBreakfastCatalog(); } });
+        input.addEventListener('blur',finishEdit);
+      });
+      delIcon.addEventListener('click',function(e){ e.stopPropagation(); deleteBreakfastCatalogItem(cat,item); });
+      box.appendChild(d);
+    });
+  });
+}
+function renameBreakfastCatalogItem(cat,oldName,newName){
+  var arr=BREAKFAST_CATALOG[cat]; var idx=arr.indexOf(oldName);
+  if(idx>-1){ arr[idx]=newName; }
+  saveFullBreakfastCatalog().then(function(){ renderBreakfastCatalog(); populateBreakfastCategoryDropdown(); });
+}
+function deleteBreakfastCatalogItem(cat,item){
+  var arr=BREAKFAST_CATALOG[cat]; var idx=arr.indexOf(item);
+  if(idx>-1){ arr.splice(idx,1); }
+  saveFullBreakfastCatalog().then(function(){ renderBreakfastCatalog(); populateBreakfastCategoryDropdown(); });
+}
+function addBreakfastItem(item){ if(currentBreakfastList.indexOf(item)===-1){ currentBreakfastList.push(item); renderSelectedBreakfast(); } }
+function addCustomBreakfastItem(){
+  var input=document.getElementById('customBreakfastItem');
+  var val=input.value.trim();
+  if(val){ addBreakfastItem(val); input.value=''; input.focus(); }
+}
+function removeBreakfastItem(idx){ currentBreakfastList.splice(idx,1); renderSelectedBreakfast(); }
+function renderSelectedBreakfast(){
+  var ul=document.getElementById('breakfastSelected'); ul.innerHTML='';
+  currentBreakfastList.forEach(function(item,idx){
+    var li=document.createElement('li'); li.className='menu-selected-item'; li.setAttribute('draggable','true'); li.setAttribute('data-idx',idx);
+    li.innerHTML='<span>'+item+'</span><span class="remove-x">&times;</span>';
+    li.querySelector('.remove-x').addEventListener('click',function(){ removeBreakfastItem(idx); });
+    li.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain', JSON.stringify({type:'reorder',idx:idx})); });
+    li.addEventListener('dragover',function(e){ e.preventDefault(); li.classList.add('drag-over'); });
+    li.addEventListener('dragleave',function(){ li.classList.remove('drag-over'); });
+    li.addEventListener('drop',function(e){
+      e.preventDefault(); li.classList.remove('drag-over');
+      var data; try{ data=JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
+      if(data.type==='new'){ if(currentBreakfastList.indexOf(data.item)===-1){ currentBreakfastList.splice(idx,0,data.item); renderSelectedBreakfast(); } }
+      else if(data.type==='reorder' && data.idx!==idx){ var moved=currentBreakfastList.splice(data.idx,1)[0]; currentBreakfastList.splice(idx,0,moved); renderSelectedBreakfast(); }
+    });
+    ul.appendChild(li);
+  });
+  var ulEl=document.getElementById('breakfastSelected');
+  ulEl.ondragover=function(e){ e.preventDefault(); };
+  ulEl.ondrop=function(e){
+    if(e.target!==ulEl) return; e.preventDefault();
+    var data; try{ data=JSON.parse(e.dataTransfer.getData('text/plain')); }catch(err){ return; }
+    if(data.type==='new'){ addBreakfastItem(data.item); }
+  };
+}
+function populateBreakfastCategoryDropdown(){
+  var sel=document.getElementById('newBreakfastCatalogCategory'); if(!sel)return; sel.innerHTML='';
+  Object.keys(BREAKFAST_CATALOG).forEach(function(cat){ var o=document.createElement('option'); o.value=cat; o.textContent=cat; sel.appendChild(o); });
+  var o2=document.createElement('option'); o2.value='__new__'; o2.textContent='+ New Category...'; sel.appendChild(o2);
+}
+function onBreakfastCategoryChange(){
+  var sel=document.getElementById('newBreakfastCatalogCategory');
+  var nameBox=document.getElementById('newBreakfastCategoryName');
+  nameBox.style.display = (sel.value==='__new__') ? 'block' : 'none';
+}
+function addToBreakfastCatalog(){
+  var nameInput=document.getElementById('newBreakfastCatalogItem');
+  var name=nameInput.value.trim();
+  if(!name){ alert('Please type an item name first.'); return; }
+  var sel=document.getElementById('newBreakfastCatalogCategory');
+  var category=sel.value;
+  if(category==='__new__'){
+    var newCatBox=document.getElementById('newBreakfastCategoryName');
+    var newCat=newCatBox.value.trim();
+    if(!newCat){ alert('Please type a name for the new category.'); return; }
+    category=newCat;
+  }
+  if(!BREAKFAST_CATALOG[category]) BREAKFAST_CATALOG[category]=[];
+  if(BREAKFAST_CATALOG[category].indexOf(name)===-1) BREAKFAST_CATALOG[category].push(name);
+  saveFullBreakfastCatalog().then(function(){
+    nameInput.value='';
+    document.getElementById('newBreakfastCategoryName').value='';
+    document.getElementById('newBreakfastCategoryName').style.display='none';
+    renderBreakfastCatalog(); populateBreakfastCategoryDropdown();
+    alert('"'+name+'" added to "'+category+'" — saved permanently to the breakfast catalog.');
+  }).catch(function(){
+    alert('Could not save to the catalog. Please check your internet connection and try again.');
+  });
+}
+function openBreakfastModal(tr){
+  currentBreakfastRow=tr;
+  var span=tr.querySelector('.breakfast-data');
+  try{ currentBreakfastList=JSON.parse(unescapeAttr(span?span.textContent:'[]')); }catch(e){ currentBreakfastList=[]; }
+  renderBreakfastCatalog(); renderSelectedBreakfast(); populateBreakfastCategoryDropdown();
+  document.getElementById('customBreakfastItem').value='';
+  document.getElementById('newBreakfastCatalogItem').value='';
+  document.getElementById('newBreakfastCategoryName').value='';
+  document.getElementById('newBreakfastCategoryName').style.display='none';
+  document.getElementById('breakfastOverlay').style.display='block';
+}
+function closeBreakfastModal(){ document.getElementById('breakfastOverlay').style.display='none'; currentBreakfastRow=null; }
+function sendBreakfastToManager(){
+  var guestName='Guest', room='', inDate='';
+  if(currentBreakfastRow){
+    guestName=currentBreakfastRow.cells[2].textContent.trim()||'Guest';
+    room=currentBreakfastRow.cells[8].textContent.trim();
+    var dEl=currentBreakfastRow.querySelector('.in-date'); inDate=dEl?fmtDate(dEl.value):'';
+  }
+  sendMenuToManager(
+    'Complimentary Breakfast — Kalash Resort',
+    ['Guest: '+guestName, room?('Room: '+room):null, inDate?('Check-in: '+inDate):null],
+    currentBreakfastList
+  );
+}
+function saveBreakfastModal(){
+  if(currentBreakfastRow){
+    var span=currentBreakfastRow.querySelector('.breakfast-data');
+    if(span) span.textContent=escapeAttr(JSON.stringify(currentBreakfastList));
+    if(currentBreakfastList.length){ currentBreakfastRow.querySelector('.breakfast-check').checked=true; }
+    scheduleSave();
+  }
+  closeBreakfastModal();
+}
+
+/* manager whatsapp number (for kitchen/food orders) */
+var MANAGER_PHONE_KEY='kalash_manager_phone_v1';
+var managerPhone='';
+function loadManagerPhone(){
+  return storage.get(MANAGER_PHONE_KEY).then(function(r){ if(r&&r.value){ managerPhone=r.value; var inp=document.getElementById('managerPhoneInput'); if(inp) inp.value=managerPhone; } }).catch(function(){});
+}
+function saveManagerPhone(){
+  var val=document.getElementById('managerPhoneInput').value.trim();
+  managerPhone=val;
+  storage.set(MANAGER_PHONE_KEY, val).then(function(){ alert('Manager WhatsApp number saved.'); }).catch(function(){ alert('Could not save. Check your connection.'); });
+}
+function toWaNumber(phone){
+  var p=String(phone||'').replace(/[^0-9+]/g,'').replace(/^\+/,'').replace(/^0+/,'');
+  if(p.length===10) p='91'+p;
+  return p;
+}
+function sendMenuToManager(title, contextLines, items){
+  if(!managerPhone){ alert('Please set the Manager WhatsApp Number in the toolbar first.'); return; }
+  if(!items || !items.length){ alert('No items selected yet — add some items before sending to the manager.'); return; }
+  var msg=title+'\n'+contextLines.filter(Boolean).join('\n')+'\n\nItems:\n- '+items.join('\n- ');
+  window.open('https://wa.me/'+toWaNumber(managerPhone)+'?text='+encodeURIComponent(msg), '_blank');
+}
+
+/* google review link */
+var REVIEW_LINK_KEY='kalash_review_link_v1';
+var reviewLink='';
+function loadReviewLink(){
+  return storage.get(REVIEW_LINK_KEY).then(function(r){ if(r&&r.value){ reviewLink=r.value; var inp=document.getElementById('reviewLinkInput'); if(inp) inp.value=reviewLink; } }).catch(function(){});
+}
+function saveReviewLink(){
+  var val=document.getElementById('reviewLinkInput').value.trim();
+  reviewLink=val;
+  storage.set(REVIEW_LINK_KEY, val).then(function(){ alert('Google Review link saved.'); }).catch(function(){ alert('Could not save. Check your connection.'); });
+}
+function requestReview(name, phone){
+  if(!reviewLink){ alert('Please add your Google Review Link in the toolbar first.'); return; }
+  if(!phone){ alert('No phone number on this booking — add one to send a review request.'); return; }
+  var msg='Hello '+(name||'Guest')+', thank you for staying with Kalash Resort! We would love it if you could share your experience with a quick review:\n'+reviewLink;
+  window.open('https://wa.me/'+toWaNumber(phone)+'?text='+encodeURIComponent(msg), '_blank');
+}
+
+/* permanent guest contacts directory — survives row deletion */
+var CONTACTS_KEY='kalash_guest_contacts_v1';
+var guestContacts={};
+function loadGuestContacts(){
+  return storage.get(CONTACTS_KEY).then(function(r){ if(r&&r.value){ try{ guestContacts=JSON.parse(r.value); }catch(e){ guestContacts={}; } } }).catch(function(){});
+}
+function saveGuestContact(name, phone, source){
+  if(!phone) return;
+  var key=phone.replace(/[^0-9]/g,'');
+  if(!key) return;
+  guestContacts[key]={ name: name||(guestContacts[key]?guestContacts[key].name:'') , phone: phone, lastSeen: new Date().toISOString().slice(0,10), source: source||'' };
+  storage.set(CONTACTS_KEY, JSON.stringify(guestContacts)).catch(function(){});
+}
+function openContactsModal(){
+  var box=document.getElementById('contactsList'); box.innerHTML='';
+  var keys=Object.keys(guestContacts).sort(function(a,b){ return (guestContacts[b].lastSeen||'').localeCompare(guestContacts[a].lastSeen||''); });
+  if(!keys.length){ box.innerHTML='<div style="color:#7a6464;font-size:13px;padding:10px;">No guest contacts saved yet.</div>'; }
+  keys.forEach(function(k){
+    var c=guestContacts[k];
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #f1efe8;font-size:13px;';
+    row.innerHTML='<div><strong>'+(c.name||'(no name)')+'</strong><br><span style="color:#7a6464;font-size:12px;">'+c.phone+' &middot; last seen '+(c.lastSeen||'-')+'</span></div>';
+    var btn=document.createElement('button'); btn.className='secondary'; btn.textContent='WhatsApp'; btn.style.fontSize='12px'; btn.style.padding='5px 10px';
+    btn.addEventListener('click',function(){ window.open('https://wa.me/'+toWaNumber(c.phone), '_blank'); });
+    row.appendChild(btn);
+    box.appendChild(row);
+  });
+  document.getElementById('contactsOverlay').style.display='block';
+}
+function closeContactsModal(){ document.getElementById('contactsOverlay').style.display='none'; }
+
 /* ===================== HOTEL ===================== */
 var rowCount=0, STORAGE_KEY='pushpwant_register_v4', saveTimeout=null;
 function nextBillNo(){ counters.hotel++; saveCounters(); return 'KR-'+pad3(counters.hotel); }
@@ -412,6 +711,9 @@ function createRow(d){
   parts.push('<td data-label="Balance Received" class="editable-num balrecv-cell" contenteditable="true">'+(d.balRecv||'')+'</td>');
   parts.push('<td data-label="Balance Mode">'+paySelect('bal-mode')+'</td>');
   parts.push('<td data-label="Balance Due" class="num-cell balance-cell">0.00</td>');
+  parts.push('<td data-label="Breakfast"><label style="display:flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;"><input type="checkbox" class="breakfast-check" '+(d.breakfast?'checked':'')+'> Included</label><button type="button" class="secondary breakfast-menu-btn" style="margin-top:4px;">Menu</button><span class="breakfast-data" style="display:none;">'+escapeAttr(JSON.stringify(d.breakfastItems||[]))+'</span></td>');
+  parts.push('<td data-label="Notify"><button type="button" class="secondary notify-btn">Notify Guest</button></td>');
+  parts.push('<td data-label="Review"><button type="button" class="secondary review-btn">Request Review</button></td>');
   parts.push('<td data-label=""><button class="del-btn">X</button></td>');
   tr.innerHTML=parts.join('');
   document.getElementById('tableBody').appendChild(tr);
@@ -425,6 +727,13 @@ function wireRowEvents(tr){
   tr.querySelector('.btn-without').addEventListener('click',function(){setMode(tr,'without');});
   tr.querySelector('.btn-with').addEventListener('click',function(){setMode(tr,'with');});
   tr.querySelector('.del-btn').addEventListener('click',function(){deleteRow(tr);});
+  tr.querySelector('.notify-btn').addEventListener('click',function(){ notifyHotelGuest(tr); });
+  tr.querySelector('.breakfast-check').addEventListener('change',scheduleSave);
+  tr.querySelector('.breakfast-menu-btn').addEventListener('click',function(){ openBreakfastModal(tr); });
+  tr.querySelector('.review-btn').addEventListener('click',function(){
+    var name=tr.cells[2].textContent.trim(), phone=tr.cells[4].textContent.trim();
+    requestReview(name, phone);
+  });
   tr.querySelector('.in-date').addEventListener('change',function(){onDateChange(tr);});
   tr.querySelector('.out-date').addEventListener('change',function(){onDateChange(tr);});
   tr.querySelector('.in-time').addEventListener('change',scheduleSave);
@@ -518,6 +827,24 @@ function updateDashboard(){
   document.getElementById('statBalance').textContent='₹'+pend.toFixed(2); document.getElementById('statOccupied').textContent=occ;
 }
 function addRow(){ createRow(); resequence(); recalcTotals(); }
+function notifyHotelGuest(tr){
+  var billNo=tr.cells[1].textContent.trim(), name=tr.cells[2].textContent.trim()||'Guest';
+  var room=tr.cells[8].textContent.trim(), inDate=fmtDate(tr.querySelector('.in-date').value), outDate=fmtDate(tr.querySelector('.out-date').value);
+  var grand=cleanNum(tr.querySelector('.grand-cell').textContent), balance=cleanNum(tr.querySelector('.balance-cell').textContent);
+  showBookingConfirmedPopup({
+    title: 'Booking Confirmed',
+    lines: [
+      'Bill No: '+billNo,
+      'Guest: '+name,
+      room?('Room: '+room):null,
+      'Check-in: '+inDate,
+      'Check-out: '+outDate,
+      'Total Amount: ₹'+grand.toFixed(2),
+      balance>0?('Balance Due: ₹'+balance.toFixed(2)):null
+    ]
+  });
+  var btn=tr.querySelector('.notify-btn'); btn.textContent='✓ Confirmed'; btn.style.background='#2e7d32'; btn.style.color='#fff'; btn.style.borderColor='#2e7d32';
+}
 function deleteRow(row){ row.remove(); resequence(); recalcTotals(); }
 function resequence(){ var rows=document.querySelectorAll('#tableBody tr'); for(var i=0;i<rows.length;i++){ rows[i].cells[0].textContent=i+1; } }
 function updateBillSelector(){
@@ -584,10 +911,14 @@ function generateBill(){
   var numDays=r.querySelector('.days-cell').textContent.trim()||'-', perDay=cleanNum(r.querySelector('.per-day-cell').textContent);
   var base=cleanNum(r.querySelector('.base-cell').textContent), cgst=cleanNum(r.querySelector('.cgst-cell').textContent), sgst=cleanNum(r.querySelector('.sgst-cell').textContent), total=cleanNum(r.querySelector('.total-cell').textContent), food=cleanNum(r.querySelector('.food-cell').textContent), grand=cleanNum(r.querySelector('.grand-cell').textContent);
   var advance=cleanNum(r.querySelector('.advance-cell').textContent), advMode=r.querySelector('.adv-mode').value, balRecv=cleanNum(r.querySelector('.balrecv-cell').textContent), balMode=r.querySelector('.bal-mode').value, balance=grand-advance-balRecv, mode=r.getAttribute('data-mode'), billDate=new Date().toLocaleDateString('en-IN');
+  var breakfastIncluded=r.querySelector('.breakfast-check').checked;
+  var bSpan=r.querySelector('.breakfast-data'); var breakfastItems=[]; try{ breakfastItems=JSON.parse(unescapeAttr(bSpan?bSpan.textContent:'[]')); }catch(e){}
+  var breakfastHtml = breakfastIncluded ? ('<div style="margin-top:16px;"><div style="font-weight:bold;font-size:13px;margin-bottom:6px;color:#5c1a1a;">Complimentary Breakfast'+(breakfastItems.length?'':' (Included)')+'</div>'+(breakfastItems.length?('<div style="font-size:13px;line-height:1.7;">'+breakfastItems.join(' &nbsp;•&nbsp; ')+'</div>'):'')+'</div>') : '';
   var html='<div style="font-family:Arial,sans-serif;color:#111;">'+billHeader('')+
   '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:16px;"><div><strong>Bill No:</strong> '+billNo+'</div><div><strong>Bill Date:</strong> '+billDate+'</div></div>'+
   '<table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;"><tr><td style="padding:5px;width:40%;font-weight:bold;">Guest Name</td><td style="padding:5px;">'+name+'</td></tr>'+(others?'<tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Other Guests</td><td style="padding:5px;">'+others+'</td></tr>':'')+'<tr><td style="padding:5px;font-weight:bold;">Phone</td><td style="padding:5px;">'+phone+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Company</td><td style="padding:5px;">'+company+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Guest GSTIN</td><td style="padding:5px;">'+gstNum+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Room No.</td><td style="padding:5px;">'+room+'</td></tr><tr><td style="padding:5px;font-weight:bold;">Check-in</td><td style="padding:5px;">'+inDate+' at '+inTime+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Check-out</td><td style="padding:5px;">'+outDate+' at '+outTime+'</td></tr><tr><td style="padding:5px;font-weight:bold;">No. of Days</td><td style="padding:5px;">'+numDays+'</td></tr><tr style="background:#f8fafc"><td style="padding:5px;font-weight:bold;">Per Day Rate</td><td style="padding:5px;">₹ '+perDay.toFixed(2)+' <em style="color:#555;font-size:11px;">('+(mode==='with'?'incl. GST':'excl. GST')+')</em></td></tr></table>'+
   '<table style="width:100%;border-collapse:collapse;font-size:13px;border:1px solid #ccc;"><tr style="background:#5c1a1a;color:white;"><th style="padding:6px;text-align:left;">Description</th><th style="padding:6px;text-align:right;">Amount (₹)</th></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">Room Charges (excl. GST)</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+base.toFixed(2)+'</td></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">CGST @ 2.5%</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+cgst.toFixed(2)+'</td></tr><tr><td style="padding:6px;border-bottom:1px solid #eee;">SGST @ 2.5%</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+sgst.toFixed(2)+'</td></tr><tr style="background:#ecd5d8;font-weight:bold;"><td style="padding:6px;">Room Total (incl. GST)</td><td style="padding:6px;text-align:right;">₹ '+total.toFixed(2)+'</td></tr>'+(food>0?'<tr><td style="padding:6px;border-bottom:1px solid #eee;">Food Charges</td><td style="padding:6px;text-align:right;border-bottom:1px solid #eee;">'+food.toFixed(2)+'</td></tr>':'')+'<tr style="background:#e0c2c7;font-weight:bold;"><td style="padding:6px;">Grand Total</td><td style="padding:6px;text-align:right;">₹ '+grand.toFixed(2)+'</td></tr>'+paymentRows(advance,advMode,balRecv,balMode,balance)+'</table>'+
+  breakfastHtml+
   '<div style="margin-top:30px;font-size:12px;color:#555;text-align:center;">Thank you for staying with us. Computer generated bill.</div></div>';
   document.getElementById('billContent').innerHTML=html;
   document.getElementById('billOverlay').style.display='block';
@@ -603,13 +934,18 @@ function closeBill(){ document.getElementById('billOverlay').style.display='none
 function hotelCollect(){
   var rows=document.querySelectorAll('#tableBody tr'),out=[];
   for(var i=0;i<rows.length;i++){ var r=rows[i],c=r.cells;
-    out.push({billNo:c[1].textContent.trim(),name:c[2].textContent.trim(),otherGuests:c[3].textContent.trim(),phone:c[4].textContent.trim(),aadhaar:c[5].textContent.trim(),company:c[6].textContent.trim(),gstNumber:c[7].textContent.trim(),room:c[8].textContent.trim(),inDate:r.querySelector('.in-date').value,inTime:r.querySelector('.in-time').value,outDate:r.querySelector('.out-date').value,outTime:r.querySelector('.out-time').value,numDays:r.querySelector('.days-cell').textContent.trim(),perDay:r.querySelector('.per-day-cell').textContent.trim(),mode:r.getAttribute('data-mode'),base:r.querySelector('.base-cell').textContent.trim(),total:r.querySelector('.total-cell').textContent.trim(),food:r.querySelector('.food-cell').textContent.trim(),advance:r.querySelector('.advance-cell').textContent.trim(),advMode:r.querySelector('.adv-mode').value,balRecv:r.querySelector('.balrecv-cell').textContent.trim(),balMode:r.querySelector('.bal-mode').value}); }
+    var bSpan=r.querySelector('.breakfast-data'); var bItems=[]; try{ bItems=JSON.parse(unescapeAttr(bSpan?bSpan.textContent:'[]')); }catch(e){}
+    out.push({billNo:c[1].textContent.trim(),name:c[2].textContent.trim(),otherGuests:c[3].textContent.trim(),phone:c[4].textContent.trim(),aadhaar:c[5].textContent.trim(),company:c[6].textContent.trim(),gstNumber:c[7].textContent.trim(),room:c[8].textContent.trim(),inDate:r.querySelector('.in-date').value,inTime:r.querySelector('.in-time').value,outDate:r.querySelector('.out-date').value,outTime:r.querySelector('.out-time').value,numDays:r.querySelector('.days-cell').textContent.trim(),perDay:r.querySelector('.per-day-cell').textContent.trim(),mode:r.getAttribute('data-mode'),base:r.querySelector('.base-cell').textContent.trim(),total:r.querySelector('.total-cell').textContent.trim(),food:r.querySelector('.food-cell').textContent.trim(),advance:r.querySelector('.advance-cell').textContent.trim(),advMode:r.querySelector('.adv-mode').value,balRecv:r.querySelector('.balrecv-cell').textContent.trim(),balMode:r.querySelector('.bal-mode').value,breakfast:r.querySelector('.breakfast-check').checked,breakfastItems:bItems}); }
   return {rows:out};
 }
 function scheduleSave(){
   var s=document.getElementById('saveStatus'); if(s){s.textContent='Saving...';s.classList.add('saving');}
   clearTimeout(saveTimeout);
-  saveTimeout=setTimeout(function(){ storage.set(STORAGE_KEY,JSON.stringify(hotelCollect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} }); },600);
+  saveTimeout=setTimeout(function(){
+    var rows=document.querySelectorAll('#tableBody tr');
+    for(var i=0;i<rows.length;i++){ var r=rows[i]; saveGuestContact(r.cells[2].textContent.trim(), r.cells[4].textContent.trim(), 'Hotel'); }
+    storage.set(STORAGE_KEY,JSON.stringify(hotelCollect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} });
+  },600);
 }
 
 /* ===================== GENERIC BOOKING (pool & party) ===================== */
@@ -632,6 +968,7 @@ function SimpleBooking(cfg){
       else if(col.type==='pay') h+='<td data-label="'+col.label+'">'+paySelect('bk-'+col.field)+'</td>';
       else if(col.type==='del') h+='<td data-label=""><button class="del-btn">X</button></td>';
       else if(col.type==='menubtn') h+='<td data-label="'+col.label+'"><button type="button" class="secondary menu-btn">Menu</button><span class="menu-data" style="display:none;">'+escapeAttr(JSON.stringify(d[col.field]||[]))+'</span></td>';
+      else if(col.type==='notifybtn') h+='<td data-label="Notify"><button type="button" class="secondary notify-btn">Notify Guest</button></td>';
     });
     tr.innerHTML=h;
     document.getElementById(cfg.tbodyId).appendChild(tr);
@@ -648,6 +985,7 @@ function SimpleBooking(cfg){
     for(var k=0;k<sels.length;k++){ sels[k].addEventListener('change',function(){ self.save(); }); }
     var del=tr.querySelector('.del-btn'); if(del) del.addEventListener('click',function(){ tr.remove(); self.resequence(); self.recalcTotals(); });
     var menuBtn=tr.querySelector('.menu-btn'); if(menuBtn) menuBtn.addEventListener('click',function(){ openMenuModal(tr, self); });
+    var notifyBtn=tr.querySelector('.notify-btn'); if(notifyBtn) notifyBtn.addEventListener('click',function(){ notifyBookingGuest(tr, cfg); });
   }
   self.addRow=function(){ self.createRow(); self.resequence(); self.recalcTotals(); };
   self.resequence=function(){ var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr'); for(var i=0;i<rows.length;i++){ rows[i].cells[0].textContent=i+1; } };
@@ -683,7 +1021,12 @@ function SimpleBooking(cfg){
       csv.push(line.join(',')); }
     downloadFile(csv.join('\n'),cfg.csvName,'text/csv');
   };
-  self.save=function(){ var s=document.getElementById('saveStatus'); if(s){s.textContent='Saving...';s.classList.add('saving');} storage.set(cfg.storageKey,JSON.stringify(self.collect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} }); };
+  self.save=function(){
+    var s=document.getElementById('saveStatus'); if(s){s.textContent='Saving...';s.classList.add('saving');}
+    var rows=document.querySelectorAll('#'+cfg.tbodyId+' tr');
+    for(var i=0;i<rows.length;i++){ var r=rows[i]; var nameEl=r.querySelector('.bk-name'), phoneEl=r.querySelector('.bk-phone'); if(nameEl&&phoneEl) saveGuestContact(nameEl.textContent.trim(), phoneEl.textContent.trim(), cfg.prefix==='SP'?'Pool':'Party'); }
+    storage.set(cfg.storageKey,JSON.stringify(self.collect())).then(function(){ if(s){s.textContent='Saved';s.classList.remove('saving');} }).catch(function(){ if(s){s.textContent='Save failed';s.classList.remove('saving');} });
+  };
   self.load=function(){ return storage.get(cfg.storageKey).then(function(res){ if(res&&res.value){ var p=JSON.parse(res.value); if(p.rows&&p.rows.length){ self.loadRows(p.rows); return true; } } return false; }).catch(function(){ return false; }); };
   return self;
 }
@@ -692,6 +1035,25 @@ function bookingBalance(tr,total){
   var adv=cleanNum(tr.querySelector('.bk-advance').textContent);
   var balRecv=cleanNum(tr.querySelector('.bk-balrecv').textContent);
   tr.querySelector('.bk-balance').textContent=(total-adv-balRecv).toFixed(2);
+}
+function notifyBookingGuest(tr, cfg){
+  var billNo=tr.querySelector('.bk-bill').textContent.trim();
+  var name=tr.querySelector('.bk-name').textContent.trim()||'Guest';
+  var total=cleanNum(tr.querySelector('.bk-total').textContent);
+  var balance=cleanNum(tr.querySelector('.bk-balance').textContent);
+  var dateEl=tr.querySelector('.bk-date'); var dateStr=dateEl?fmtDate(dateEl.value):'';
+  var typeLabel = cfg.prefix==='SP' ? 'Swimming Pool Booking' : 'Party / Marriage Garden Booking';
+  showBookingConfirmedPopup({
+    title: typeLabel+' Confirmed',
+    lines: [
+      'Booking No: '+billNo,
+      'Guest: '+name,
+      dateStr?('Date: '+dateStr):null,
+      'Total Amount: ₹'+total.toFixed(2),
+      balance>0?('Balance Due: ₹'+balance.toFixed(2)):null
+    ]
+  });
+  var btn=tr.querySelector('.notify-btn'); btn.textContent='✓ Confirmed'; btn.style.background='#2e7d32'; btn.style.color='#fff'; btn.style.borderColor='#2e7d32';
 }
 
 var pool=SimpleBooking({
@@ -706,7 +1068,9 @@ var pool=SimpleBooking({
     {type:'num',field:'total',label:'Total Amount'},
     {type:'num',field:'advance',label:'Advance Paid'},{type:'pay',field:'advMode',label:'Advance Mode'},
     {type:'num',field:'balrecv',label:'Balance Received'},{type:'pay',field:'balMode',label:'Balance Mode'},
-    {type:'calc',field:'balance',label:'Balance Due'},{type:'del',label:''}
+    {type:'calc',field:'balance',label:'Balance Due'},
+    {type:'notifybtn',field:'notify',label:'Notify'},
+    {type:'del',label:''}
   ],
   recalc:function(tr){
     var persons=cleanNum(tr.querySelector('.bk-persons').textContent), rate=cleanNum(tr.querySelector('.bk-rate').textContent);
@@ -730,6 +1094,7 @@ var party=SimpleBooking({
     {type:'num',field:'advance',label:'Advance Paid'},{type:'pay',field:'advMode',label:'Advance Mode'},
     {type:'num',field:'balrecv',label:'Balance Received'},{type:'pay',field:'balMode',label:'Balance Mode'},
     {type:'calc',field:'balance',label:'Balance Due'},
+    {type:'notifybtn',field:'notify',label:'Notify'},
     {type:'menubtn',field:'menuItems',label:'Menu'},
     {type:'del',label:''}
   ],
@@ -931,6 +1296,20 @@ function openMenuModal(tr, bookingObj){
   document.getElementById('menuOverlay').style.display='block';
 }
 function closeMenuModal(){ document.getElementById('menuOverlay').style.display='none'; currentMenuRow=null; }
+function sendPartyMenuToManager(){
+  var guestName='Guest', eventType='', eventDate='', billNo='';
+  if(currentMenuRow){
+    guestName=currentMenuRow.querySelector('.bk-name').textContent.trim()||'Guest';
+    eventType=currentMenuRow.querySelector('.bk-eventType')?currentMenuRow.querySelector('.bk-eventType').textContent.trim():'';
+    var dEl=currentMenuRow.querySelector('.bk-date'); eventDate=dEl?fmtDate(dEl.value):'';
+    billNo=currentMenuRow.querySelector('.bk-bill').textContent.trim();
+  }
+  sendMenuToManager(
+    'Party Menu — Kalash Resort',
+    ['Booking No: '+billNo, 'Guest: '+guestName, eventType?('Event: '+eventType):null, eventDate?('Date: '+eventDate):null],
+    currentMenuList
+  );
+}
 function saveMenuModal(){
   if(currentMenuRow){
     var span=currentMenuRow.querySelector('.menu-data');
@@ -954,6 +1333,10 @@ function restoreData(event){
 }
 
 /* init */
+loadReviewLink();
+loadGuestContacts();
+loadManagerPhone();
+loadBreakfastCatalog();
 loadCatalogExtras().then(function(){
   return loadCounters();
 }).then(function(){
